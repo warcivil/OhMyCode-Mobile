@@ -1,10 +1,46 @@
+# OhMyCode Mobile — правила для агентов
 
-## For every AI agent (all models)
-- Before implementing a new feature that could affect multiplatform support, check the [multiplatform roadmap](docs/multiplatform_guide/README.md) and existing shared services. If the choice is still open, **ask the user first** which platforms and connection modes to support and where the feature should run. Briefly explain the tradeoffs and recommend an approach. This includes choices between shared Kotlin, the existing Go bridge and platform-specific code that affect Android, desktop, Termux, chroot, a connected PC or a remote server. Follow an approach the user has already chosen. Routine fixes and simple tasks with no cross-platform implications need no extra question.
-- For work in the [multiplatform and Device Link roadmap](docs/multiplatform_guide/README.md#verification-permissions), the user grants standing permission to compile Kotlin and run automated tests that require no installation. The user handles installs.
-- Outside that exception, do not run compile checks, builds, tests, lint, Gradle tasks, installs or other verification commands unless the user explicitly requests that specific action in the current prompt. Such permission applies only to that prompt.
-- Never use emulator in the system for testing(only if user said you in prompt to start and run inside)
-- Project notes & deferred fixes live in `notes.md`; check it for known follow-up items and add future deferred-fix notes there when asked.
+Это Android-форк AntiGem. Основной сценарий — локальный OhMyCode на ARM64 в Termux. Сначала прочитай [инструкцию по сборке](scripts/ohmycode/README.md). Для задач в настройках см. также правила ниже. Исторические планы AntiGem описывают исходный проект.
+
+## Ветка и совместная работа
+
+Задачи можно брать прямо из чата. Создавать, привязывать или ждать одобрения issue для начала работы и открытия PR не требуется. [Порядок ревью](CONTRIBUTING.md) общий для разработчиков и агентов.
+
+1. Проверь `git status -sb`, `git remote -v` и текущую ветку. В этом форке `origin` — `warcivil/OhMyCode-Mobile`, `upstream` — исходный AntiGem. Перед работой уточни по открытым PR и постановке задачи, кто уже меняет те же файлы.
+2. Для новой задачи создай отдельную ветку от свежей `origin/main`. Одна задача — одна ветка и один PR в `warcivil/OhMyCode-Mobile` с базой `main`. Для продолжения существующей задачи используй её ветку. В общем рабочем каталоге с чужими изменениями создай отдельный `git worktree`.
+3. Береги чужие правки. Добавляй в коммит конкретные файлы или участки, проверь `git diff --cached --stat` и `git diff --cached --check`. Не переписывай чужую историю, не сбрасывай чужие изменения. При конфликте проверь обе версии и повтори затронутые тесты.
+4. Публикуй свою ветку и открывай PR по поручению пользователя. Прямой push в `main`, слияние PR, теги и публикация APK требуют явной команды. В PR укажи сценарий, что поменялось, как проверить, результаты и ограничения. Для UI приложи обезличенные скриншоты.
+5. Изменения из AntiGem переноси выборочно с указанием исходного коммита. Сохраняй GPL и авторство. Не запускай унаследованные процессы публикации AntiGem для нашего приложения.
+
+Так можно начать новую задачу в чистой рабочей копии.
+
+```bash
+git fetch origin
+git switch -c fix/route-status origin/main
+git submodule update --init --recursive
+```
+
+Имена веток — `feat/<задача>`, `fix/<ошибка>`, `docs/<тема>` или `chore/<задача>`. Пример для параллельной работы — `git worktree add -b feat/chat-search ../omc-chat-search origin/main`. Инициализируй подмодули и в новом каталоге.
+
+## Что важно сохранить
+
+- Android package — `ru.omc.app`. Его длина важна для переноса Termux. Пространство имён Kotlin — `ai.antigem`. Массовое переименование ломает сборку и миграции.
+- Для пользователя доступен OhMyCode. В протоколе остаётся `AgentKind.OPENCODE`. За это отвечает `data/agent/MobileAgent.kt`. Проверь также восстановление настроек, старые чаты и запуск из виджета. Не возвращай другие движки, аналитику AntiGem и его каналы обновлений.
+- `data/local/OhMyCodeRuntime.kt` устанавливает встроенное ядро. `agy_ide_bridge/pkg/opencode/` отвечает за запуск и связь. Сохраняй проверку манифеста, привязку к версии ядра и подтверждение действий. При сбое показывай ошибку без запуска постороннего CLI.
+- `data/agent/opencode/LamaCatalog.kt` и `LamaStore.kt` отвечают за каталог, аккаунт и маршруты. В кэш цен записывай только публичные данные. При смене устройства или аккаунта сбрасывай персональное состояние и игнорируй запоздалые ответы. При сохранении проверяй исходную модель, устройство и версию порядка.
+- В `ui/opencode/` показывай доступность каждого маршрута. Различай отсутствие данных, недоступность и отключение пользователем. Выключение маршрута сохраняет его место. Учитывай разницу тарифов, единиц оплаты, длинный контекст и отсутствие отдельных ставок. Цены и доступность бери из каталога.
+- Проверяй, на каком устройстве выполняется действие. Сбой на удалённом сервере не должен переносить действие на телефон. Для изменений общих модулей проверь [платформы и режимы](docs/multiplatform_guide/README.md). Пути Kotlin выше даны от `app/src/main/java/ai/antigem/`.
+- Не добавляй в Git ключи, данные входа, логи пользователей, личные пути, файлы подписи, APK и сгенерированные сборки ядра. Для примеров, тестов и скриншотов используй вымышленные данные.
+
+## Интерфейс и проверка
+
+- Новые надписи добавляй на русском и английском. Для мобильного интерфейса используй `res/values{,-ru}/ohmycode.xml` и `mobileString`, для общих переводов — `assets/i18n/{en,ru}.json`. Сохраняй параметры форматирования. Текст важных подтверждений при настройке должен поступать из ресурсов приложения.
+- Локальную сборку и автоматические проверки без установки можно запускать по задаче. Для установки на телефон, запуска эмулятора, платных запросов и действий в продакшене нужно поручение пользователя. Учитывай уже выданные разрешения.
+- Выбери проверки по изменённому коду из [инструкции](scripts/ohmycode/README.md). Для Kotlin запусти затронутые JVM-тесты, для Go — тесты `./pkg/opencode` с `OMC_TEST_BUNDLE`. Для упаковки проверь сборку ARM64 и `verify-apk.py`. При исправлении ошибки добавь тест, который воспроизводит её.
+- Для экранов проверь светлую и тёмную темы, узкий экран, длинные русские подписи, загрузку, ошибку и повтор. Для маршрутов проверь один, два и четыре варианта, отмену, сохранение, возврат к авто и отсутствие статуса. Для первого запуска проверь также продолжение после прерывания.
+- В конце сообщи, что проверено на JVM, что на реальном устройстве, что осталось непроверенным и где лежат результаты. Для отложенных задач используй `notes.md`, когда об этом просит пользователь.
+
+## Справка и настройки
 
 ### Keep the built-in /antigem guide current
 - For questions about using a released app, start with the [published app guide](app-guide/README.md). Match the user's version and channel before quoting Settings paths. The release workflow refreshes these copies from the build.
@@ -15,7 +51,7 @@
 ### Eta chat UI reference
 - For Eta visual or interaction work, read `docs/eta_ui_guide/PROGRESS.md` and the relevant phase. Compare against the actual [pinned Eta source](https://github.com/Mangi-11/Eta/tree/0fbbd4b0b1a3559815bbc3f2cb830db529775e95) in `.references/Eta/` before choosing measurements, materials, icons or motion. This local checkout is ignored by Git and is for reference only.
 - Under `.references/Eta/app/src/main/kotlin/io/github/mangi/eta/ui/`, start with `app/AgentAppShell.kt`, `components/TopBarBackdrop.kt` and `components/AgentModelPicker.kt` for the header. See `components/GlassBackdrop.kt`, `components/chat/AgentChatBody.kt` and `components/chat/AgentChatInputBar.kt` for the empty and populated chat backdrops, footer gradient and input glass.
-- Keep AntiGem's project and agent controls and its taller editor as specified in the guide. Record adaptations and source attribution in the phase log.
+- Preserve the mobile fork’s OhMyCode controls and the taller editor. Record adaptations and source attribution in the phase log.
 
 ### Settings design for every page and subpage
 - Read [Settings design rules](docs/eta_ui_guide/08-settings/design.md) before changing Settings UI. Follow [8.alpha](docs/eta_ui_guide/08-settings/alpha.md) for Appearance and Chat & navigation. These rules supersede the earlier nested tile and summary designs.

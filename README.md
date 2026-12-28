@@ -1,3 +1,22 @@
+# OhMyCode Mobile
+
+Android-клиент OhMyCode на базе [AntiGem](https://github.com/antigem/antigem). В приложении есть локальный терминал, вход через OhMyLama, баланс API, каталог моделей и настройка маршрутов. Основная сборка для разработки — Android ARM64, пакет `ru.omc.app`.
+
+## Начать работу
+
+```bash
+git clone --recurse-submodules https://github.com/warcivil/OhMyCode-Mobile.git
+cd OhMyCode-Mobile
+git switch -c feat/my-task
+```
+
+- [Правила для разработчиков и агентов](AGENTS.md) — каждая задача в своей ветке, затем [pull request в `main`](CONTRIBUTING.md). Issue необязателен.
+- [Сборка и тесты](scripts/ohmycode/README.md) — нужен отдельный исходный код ядра OhMyCode. Подготовь его перед сборкой Android.
+- [Лицензия GPL-3.0-or-later](LICENSE) и [авторы переводов](app/src/main/assets/i18n/ru.json).
+
+<details>
+<summary>Оригинальная документация AntiGem. Список агентов, ссылки на установку и релизы относятся к исходному проекту.</summary>
+
 <div align="center">
 
 <img src="docs/readme/icon.svg" alt="AntiGem app icon" width="112">
@@ -286,3 +305,5 @@ AntiGem is free software, provided as is, without warranty, as described in the 
 ## License
 
 Copyright (C) 2026 Santosh Kurmi. Licensed under the [GNU General Public License v3.0](LICENSE) or any later version.
+
+</details>

@@ -98,3 +98,11 @@ chat_issue.md
 /website/
 # Pinned UI reference for docs/eta_ui_guide
 /.references/Eta/
+
+# Local mobile development and signing
+*.apk
+*.aab
+.env
+.env.*
+!.env.example
+keystore.properties

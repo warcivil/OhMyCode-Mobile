@@ -24,9 +24,12 @@ concurrency:
 
 jobs:
   triage:
+    # Upstream enforces a linked issue and physical device testing on every PR.
+    # OhMyCode Mobile uses its own PR template and accepts work without issues.
     if: >-
-      github.event_name != 'issue_comment' ||
-      github.event.comment.user.id == github.event.issue.user.id
+      github.repository == 'antigem/antigem' &&
+      (github.event_name != 'issue_comment' ||
+      github.event.comment.user.id == github.event.issue.user.id)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

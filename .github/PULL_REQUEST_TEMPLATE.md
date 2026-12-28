@@ -1,22 +1,15 @@
-<!--
-Target main. Build and run the modified app on your own real device before opening any PR.
-If you can’t test it, describe the proposed fix, risks and verification steps on the issue instead.
-If the details could help someone access private data or act without permission, follow SECURITY.md and keep them private.
--->
+## Что изменилось и зачем
 
-<!-- Add one issue number after the #. Keep the headings and enter your answers after each bold label on the same line. -->
-Closes #
+<!-- Какую задачу решает PR? Опиши поведение до и после. Ссылка на issue необязательна. -->
 
-## What changed and why
+## Как проверить
 
-<!-- Explain the problem, the fix and any risks reviewers should check. -->
+<!-- Шаги для ревьюера, ожидаемый результат и важные граничные случаи. -->
 
-## How I tested it
+## Что проверено
 
-- **Device and OS version**
-- **Steps I tried**
-- **Result I observed**
+<!-- Команды и результаты. Для UI приложи обезличенные скриншоты. Укажи, где проверялось изменение и что осталось без проверки. -->
 
-<!-- For screen changes, attach before and after screenshots. Remove private data first. -->
+## Риски
 
-- [ ] I built and tested the modified app on my own real device before opening this PR.
+<!-- Упомяни изменения совместимости, миграций, разрешений или сборки, если они есть. -->
