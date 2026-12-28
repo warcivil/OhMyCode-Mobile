@@ -74,7 +74,7 @@ internal object SettingsSearchData {
                 SettingsSection.STEM_RENDERING -> "STEM syntax examples guide"
                 SettingsSection.CHAT_HEADER -> "chat header icons buttons shortcuts"
                 SettingsSection.LANGUAGE -> "app language installed languages translation locale english"
-                SettingsSection.AGENT_PICKER -> "new chat compact agents row"
+                SettingsSection.AGENT_PICKER -> "new chat control chips"
                 SettingsSection.FLOATING_PILLS -> "floating switcher"
                 SettingsSection.GLASS_MOTION -> "blur effects dropdown animations"
                 SettingsSection.SLASH_COMMANDS -> "slash commands"

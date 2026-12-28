@@ -7,7 +7,7 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import ai.antigem.data.power.BatteryAccess
 import ai.antigem.BuildConfig
-import ai.antigem.data.agent.AgentPreferences
+import ai.antigem.data.agent.MobileAgent
 import ai.antigem.data.local.LocalEnvironmentManager
 import ai.antigem.data.local.LocalServerManager
 import ai.antigem.data.local.LocalServerStatus
@@ -169,10 +169,6 @@ object Troubleshoot {
         onStep(T.stepNetwork)
         sections += networkSection(app, f)
 
-        if (AgentKind.AGY in runCatching { AgentPreferences.enabledSync(app) }.getOrDefault(emptySet()) &&
-            AgyBridgeService.instance.systemConnectionState.value.isBridgeOnline
-        ) waitForHubStart { onStep(T.waitingForHub) }
-
         onStep(T.stepBridge)
         sections += bridgeSection(app, f)
 
@@ -248,7 +244,7 @@ object Troubleshoot {
         f.bridgeUrl = AuthPreferences.currentBridgeHttpUrl.trimEnd('/')
         f.hubUrl = AuthPreferences.currentHubUrl.trimEnd('/')
         f.bridgeLoopback = AuthPreferences.isLoopbackHost(AuthPreferences.hostOf(f.bridgeUrl))
-        f.agentsOn = runCatching { AgentPreferences.enabledSync(context) }.getOrDefault(emptySet())
+        f.agentsOn = MobileAgent.enabled
 
         val mode = when {
             AuthPreferences.pcOverride != null -> T.modePc(AuthPreferences.pcOverride?.pcName.orEmpty())

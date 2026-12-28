@@ -91,6 +91,7 @@ class OpenCodeChatBackend(
     /** Big tool outputs of a loaded history come as previews, read whole when their card is opened (the chat screen's chats only). */
     private val toolPreviews: Boolean = false
 ) : AgentChatBackend {
+    internal val lama by lazy { LamaStore(application.cacheDir, client::lamaRpc) }
 
     override val kind = AgentKind.OPENCODE
 
@@ -131,6 +132,7 @@ class OpenCodeChatBackend(
     val availableModels: StateFlow<List<AiModel>> = _availableModels.asStateFlow()
     /** OpenCode's default model ("provider/model"), from the last model refresh. */
     private var defaultModelId: String? = null
+    internal val recentModels = prefs.recent
     val hiddenModels: StateFlow<Set<String>> = prefs.hiddenModels
     val hiddenProviders: StateFlow<Set<String>> = prefs.hiddenProviders
     private val _modelsError = MutableStateFlow<String?>(null)
@@ -401,6 +403,7 @@ class OpenCodeChatBackend(
 
     /** OpenCode was turned off: stop everything and forget its chats. */
     fun stop() {
+        lama.invalidateAccount()
         loopJob?.cancel(); loopJob = null
         modelWindows.value = emptyMap()
         eventsJob?.cancel(); eventsJob = null
@@ -564,6 +567,23 @@ class OpenCodeChatBackend(
 
     // ------------------------------------------------------------------ models, agents, sessions
 
+    fun refreshLamaModels() {
+        if (_isRefreshingModels.value) return
+        backendScope.launch {
+            _isRefreshingModels.value = true
+            try {
+                client.lamaRpc(ai.antigem.data.preferences.AuthPreferences.currentBridgeHttpUrl.trimEnd('/'), "refresh", buildJsonObject {})
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Older bridges can still return their last known model list.
+            } finally {
+                _isRefreshingModels.value = false
+            }
+            refreshModels()
+        }
+    }
+
     fun refreshModels(delayMs: Long = 0L) {
         val seq = modelsRefreshSeq.incrementAndGet()
         modelsJob?.cancel()
@@ -573,20 +593,19 @@ class OpenCodeChatBackend(
                 if (delayMs > 0L) delay(delayMs)
                 for (attempt in 0 until 4) {
                     if (modelsRefreshSeq.get() != seq) return@launch
-                    client.get("/integration").getOrNull().obj().a("data")?.let { list ->
+                    val integrations = client.get("/integration").getOrNull().obj().a("data")
+                    integrations?.let { list ->
                         _connectedProviders.value = list.mapNotNull { it.obj() }
-                            .filter { it.a("connections").orEmpty().isNotEmpty() }
+                            .filter { it.str("id") == "ohmylama" && it.a("connections").orEmpty().isNotEmpty() }
                             .map { it.str("name") ?: it.str("id").orEmpty() }
                     }
-                    client.customProviders().getOrNull()?.let { list ->
-                        customProviderTimeouts = list.filter { it.timeout_sec > 0 }.associate { it.id to it.timeout_sec }
-                    }
                     val providerNames = client.get("/provider").getOrNull().obj().a("data").orEmpty()
+                        .filter { it.obj().str("id") == "ohmylama" }
                         .mapNotNull { p -> p.obj()?.let { OpenCodeProviderInfo(it.str("id") ?: return@mapNotNull null, it.str("name") ?: it.str("id")!!) } }
                     if (providerNames.isNotEmpty() || attempt == 3) _providers.value = providerNames
                     val names = providerNames.associate { it.id to it.name }
                     val default = client.get("/model/default").getOrNull().obj().o("data")
-                    val defaultId = default?.let { "${it.str("providerID")}/${it.str("id")}" }
+                    val defaultId = default?.takeIf { it.str("providerID") == "ohmylama" }?.let { "${it.str("providerID")}/${it.str("id")}" }
                     val modelRes = client.get("/model")
                     if (modelsRefreshSeq.get() != seq) return@launch
                     val res = modelRes.getOrNull()
@@ -600,18 +619,16 @@ class OpenCodeChatBackend(
                         }.toMap()
                     }
                     val list = res?.obj()?.a("data").orEmpty().mapNotNull { it.obj() }
-                        .filter { (it.str("type") ?: "chat") == "chat" && it.bool("enabled") != false && it.str("status") != "deprecated" }
+                        .filter { it.str("providerID") == "ohmylama" && (it.str("type") ?: "chat") == "chat" && it.bool("enabled") != false && it.str("status") != "deprecated" }
                         .map { m ->
                             val provider = m.str("providerID").orEmpty()
                             val id = "$provider/${m.str("id")}"
-                            val free = m.a("cost").orEmpty().firstOrNull().obj()?.let { c -> (c.dbl("input") ?: 1.0) == 0.0 && (c.dbl("output") ?: 1.0) == 0.0 } == true
                             AiModel(
                                 id = id,
                                 displayName = m.str("name") ?: m.str("id").orEmpty(),
                                 description = buildString {
                                     append(names[provider] ?: provider)
                                     m.o("limit").long("context")?.takeIf { it > 0 }?.let { append(L.agent.openCodeChatBackend.valueKContext(it / 1000)) }
-                                    if (free) append(L.agent.openCodeChatBackend.free)
                                 },
                                 isDefault = id == defaultId,
                                 key = id,
@@ -625,7 +642,13 @@ class OpenCodeChatBackend(
                         }
                         .sortedWith(compareBy({ !it.isDefault }, { it.baseName.lowercase() }, { it.displayName.lowercase() }))
                     // OpenCode answers /api/info before its providers and models finish booting; retry briefly on empty or transient failure.
-                    if ((res == null || list.isEmpty()) && attempt < 3) {
+                    // An explicit disconnected integration is a valid empty catalog. Sign-in
+                    // already triggers a new refresh. Do not retry four times on every launch.
+                    val signedOut = integrations.orEmpty().any { row ->
+                        val item = row.obj()
+                        item.str("id") == LAMA_PROVIDER && item.a("connections")?.isEmpty() == true
+                    }
+                    if ((res == null || (list.isEmpty() && !signedOut)) && attempt < 3) {
                         delay(1_500)
                         continue
                     }
@@ -1483,6 +1506,7 @@ class OpenCodeChatBackend(
     }
 
     fun selectModel(modelId: String) {
+        if (!isLamaModelRef(modelId)) return
         val variant = rememberedVariant(modelId)
         _selectedModelId.value = modelId
         _variant.value = variant
@@ -1912,7 +1936,7 @@ class OpenCodeChatBackend(
     private fun modelRefJson(modelId: String, variant: String? = null): JsonObject? {
         val provider = modelId.substringBefore('/', "")
         val model = modelId.substringAfter('/', "")
-        if (provider.isBlank() || model.isBlank()) return null
+        if (!isLamaModelRef(modelId)) return null
         return buildJsonObject {
             put("id", model)
             put("providerID", provider)

@@ -140,12 +140,12 @@ func variantsForModel(kind, modelID string, efforts []string) []map[string]inter
 }
 
 type CustomProvider struct {
-	ID         string            `json:"id"`
-	Name       string            `json:"name"`
-	Kind       string            `json:"kind"`
-	BaseURL    string            `json:"base_url"`
-	APIKey     string            `json:"api_key,omitempty"`
-	Headers    map[string]string `json:"headers,omitempty"`
+	ID      string            `json:"id"`
+	Name    string            `json:"name"`
+	Kind    string            `json:"kind"`
+	BaseURL string            `json:"base_url"`
+	APIKey  string            `json:"api_key,omitempty"`
+	Headers map[string]string `json:"headers,omitempty"`
 	// TimeoutSec is the response header / stream chunk timeout in seconds; 0 = OpenCode's default.
 	TimeoutSec int           `json:"timeout_sec,omitempty"`
 	Models     []CustomModel `json:"models"`
@@ -162,6 +162,9 @@ type publicProvider struct {
 func (m *Manager) providersPath() string { return filepath.Join(m.dataDir(), "custom_providers.json") }
 
 func (m *Manager) loadProviders() ([]CustomProvider, error) {
+	if m.bundled() {
+		return nil, nil
+	}
 	data, err := os.ReadFile(m.providersPath())
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -288,6 +291,9 @@ func (m *Manager) writeConfig() error {
 	cfg := map[string]interface{}{"$schema": "https://opencode.ai/config.json", "providers": providers}
 	if !lmstudioTaken {
 		cfg["disabled_providers"] = []string{"lmstudio"}
+	}
+	if m.bundled() {
+		cfg = map[string]interface{}{"enabled_providers": []string{"ohmylama"}}
 	}
 	servers, mcpErr := m.loadMcp()
 	if mcpErr != nil || servers == nil {

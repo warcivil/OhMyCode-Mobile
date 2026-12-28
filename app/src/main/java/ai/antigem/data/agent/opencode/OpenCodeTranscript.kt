@@ -113,7 +113,7 @@ class OpenCodeTranscript(var sessionId: String = "") {
         var error: String? = null
         var errorTitle: String? = null
         /** The provider rejected the account (expired sign-in, invalid key): the card offers to reconnect. */
-        var errorAuth = false
+        internal var failure: LamaFailure? = null
         /** The user message was sent from the app and is not confirmed by OpenCode yet. */
         var pending = false
         /** Made in the app (a prompt just sent, an error card): kept until the stored history has it. */
@@ -736,7 +736,11 @@ class OpenCodeTranscript(var sessionId: String = "") {
         if (error != null) {
             val target = lastAssistant()
             if (target != null && target.error == null) setError(target, error) else if (target == null) {
-                addError(errorTitle(error), error.str("message").orEmpty())
+                val id = "err_" + System.nanoTime()
+                messages[id] = Msg(id, "assistant", System.currentTimeMillis()).also {
+                    setError(it, error)
+                    it.local = true
+                }
             }
         }
     }
@@ -783,16 +787,9 @@ class OpenCodeTranscript(var sessionId: String = "") {
 
     private fun setError(msg: Msg, err: JsonObject) {
         msg.errorTitle = errorTitle(err)
-        msg.error = err.str("message") ?: err.toString()
-        msg.errorAuth = isAuthError(err)
-    }
-
-    private fun isAuthError(err: JsonObject): Boolean {
-        val type = err.str("type").orEmpty().lowercase()
-        val status = err.long("status")
-        val text = (err.str("message").orEmpty() + " " + err.o("response").str("body").orEmpty()).lowercase()
-        return type.contains("auth") || status == 401L || status == 403L ||
-            listOf("unauthorized", "invalid api key", "invalid_api_key", "incorrect api key", "expired", "not signed in", "invalid token", "authentication").any { text.contains(it) }
+        msg.failure = lamaFailure(err)
+        // Do not dump a provider's HTTP body or headers into a chat when it omitted a message.
+        msg.error = err.str("message") ?: err.str("type") ?: msg.errorTitle
     }
 
     private fun errorTitle(err: JsonObject): String = when {
@@ -899,7 +896,7 @@ class OpenCodeTranscript(var sessionId: String = "") {
             mixLong(m.cost.toRawBits())
             mixLong(m.completed ?: -1L)
             mixStr(m.finish); mixRef(m.error); mixRef(m.errorTitle)
-            mixBool(m.errorAuth); mixBool(m.pending); mixBool(m.local)
+            mixStr(m.failure?.action); mixBool(m.pending); mixBool(m.local)
             mixInt(m.parts.size)
             for (p in m.parts) {
                 mixRef(p)
@@ -965,7 +962,7 @@ class OpenCodeTranscript(var sessionId: String = "") {
                     put("userMessage", e)
                     put("shortError", e)
                     put("fullError", "")
-                    if (step.errorAuth) put("action", "opencode_providers")
+                    step.failure?.let { put("action", it.action) }
                 }
                 content.add("<!-- error -->\n${OpenCodeJson.encodeToString(JsonObject.serializer(), err)}\n<!-- /error -->")
             }

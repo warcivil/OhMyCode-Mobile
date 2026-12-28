@@ -60,7 +60,10 @@ for package in "$@"; do
         git|python|npm|zsh|clang|zip|unzip) run command -v "$package" ;;
         ripgrep) run command -v rg ;;
         openssh) run command -v ssh ;;
-        nodejs-lts) run command -v node ;;
+        nodejs-lts)
+            run command -v node
+            run node --disable-warning=ExperimentalWarning -e 'require("node:sqlite")'
+            ;;
     esac
 done
 

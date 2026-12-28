@@ -1,6 +1,6 @@
 package ai.antigem.ui.settings
 
-import ai.antigem.data.agent.AgentPreferences
+import ai.antigem.data.agent.MobileAgent
 import ai.antigem.data.local.ChatBackups
 import ai.antigem.data.local.ChatBackups.Agent
 import ai.antigem.data.local.LocalEnvironmentManager
@@ -80,7 +80,7 @@ internal fun ChatsBackupDialog(onDismiss: () -> Unit, onStart: (ScriptExecutionI
     val home = remember { LocalEnvironmentManager.getHomeDir(context) }
     val hasData = remember { Agent.entries.associateWith { ChatBackups.hasData(home, it) } }
     val selected = remember {
-        val enabled = AgentPreferences.enabledSync(context)
+        val enabled = MobileAgent.enabled
         val withData = Agent.entries.filter { hasData[it] == true }
         mutableStateListOf<Agent>().apply { addAll(withData.filter { it.kind in enabled }.ifEmpty { withData }) }
     }

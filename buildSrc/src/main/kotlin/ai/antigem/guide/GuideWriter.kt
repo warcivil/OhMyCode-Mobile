@@ -9,7 +9,7 @@ object GuideWriter {
     private class Page(val title: String, val hint: String)
 
     fun write(
-        assets: File, version: String, alpha: Boolean, analytics: Boolean, english: File, notes: File,
+        assets: File, version: String, alpha: Boolean, english: File, notes: File,
         sources: Set<File>, rows: List<Row>
     ) {
         fun source(name: String) = sources.single { it.name == "$name.kt" }.readText()
@@ -68,7 +68,6 @@ object GuideWriter {
             return names.asReversed().joinToString(" → ")
         }
 
-        if (!analytics) main.remove("ANALYTICS")
         val entries = linkedMapOf<Pair<String, String?>, Pair<String, String>>()
         for ((id, section) in main) {
             val subpages = agents[id]
@@ -78,7 +77,7 @@ object GuideWriter {
                 entries[id to null] = path(id) to section.hint
             }
         }
-        val grouped = rows.filterNot { !analytics && it.section == "ANALYTICS" }.filterNot { alpha && it.title in setOf(
+        val grouped = rows.filterNot { alpha && it.title in setOf(
             "L.settings.updateSettings.getBetaUpdates2", "L.settings.developer.alwaysBeta"
         ) }.groupBy { it.section to it.page }
         for ((id, page) in grouped.keys) {
@@ -88,7 +87,7 @@ object GuideWriter {
             }
         }
         val settings = buildString {
-            appendLine("# AntiGem $version · Settings")
+            appendLine("# OhMyCode Mobile $version · Settings")
             appendLine("English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.")
             appendLine("Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.")
             for ((key, info) in entries.entries.sortedBy { it.value.first }) {
@@ -106,9 +105,7 @@ object GuideWriter {
         }
         val commands = source("CustomSlashCommands").substringAfter("val DEFAULTS =").substringBefore("val commands =")
         val app = buildString {
-            val workflows = notes.readText().trim().split("\n## ")
-            appendLine(workflows.filterNot { !analytics && it.startsWith("Optional usage statistics\n") }
-                .joinToString("\n## "))
+            appendLine(notes.readText().trim())
             appendLine()
             appendLine("## Default slash commands")
             appendLine("Users can edit or delete these presets. Some require an MCP server for the active agent.")
@@ -119,15 +116,15 @@ object GuideWriter {
         val skill = """
             ---
             name: antigem
-            description: Answer questions about AntiGem for Android, find settings, explain chat controls and guide users through common workflows.
+            description: Answer questions about OhMyCode Mobile for Android, find settings, explain chat controls and guide users through common workflows.
             ---
 
-            # AntiGem $version
+            # OhMyCode Mobile $version
 
             Answer in the user's language. Start with the shortest useful action. If there is no question, offer a short tour and ask what they want to do.
 
             - For a setting, search [Settings](references/settings.md) for the option or a related term. Read the nearest preceding heading for its full path. Search terms are aliases. Quote the actual label and suggest Settings search when a page is hard to find.
-            - For workflows, shortcuts and missing options, read [Using AntiGem](references/app.md). Prefer the active agent's own controls. Distinguish the agent, its provider and its selected model.
+            - For workflows, shortcuts and missing options, read [Using OhMyCode Mobile](references/app.md). Prefer the active agent's own controls. Distinguish the agent, its provider and its selected model.
             - These files describe the build. They cannot tell you the user's current values or credentials. Check prerequisites before diagnosing a missing feature. If evidence is missing, say what is uncertain instead of inventing a control.
             - Explain how to make a change unless the user asks you to perform it and you have appropriate tools. Never ask for secrets or claim to have changed settings from reading this guide.
         """.trimIndent() + "\n"

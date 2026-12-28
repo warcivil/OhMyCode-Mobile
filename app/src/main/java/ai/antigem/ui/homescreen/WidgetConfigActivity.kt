@@ -157,7 +157,7 @@ class WidgetConfigActivity : SafeComponentActivity() {
     }
 
     private fun enabledAgents(): List<AgentKind> =
-        HomeSnapshot.state.value?.enabledAgents?.takeIf { it.isNotEmpty() } ?: AgentKind.entries
+        ai.antigem.data.agent.MobileAgent.enabled.toList()
 
     // ------------------------------------------------------------------ Chats
 

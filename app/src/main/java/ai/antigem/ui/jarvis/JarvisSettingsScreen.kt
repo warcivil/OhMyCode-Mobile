@@ -164,7 +164,6 @@ private fun AgentModel(statuses: List<AgentStatusEntry>, open: (SettingsSection)
         }
     }
     searchDependency(agent == null, "settings.assistants.agent", L.settings.assistants.agent) { it == "settings.assistants.model" }
-    if (agent != null && agent !in enabled) DirectoryLinks(AGENT_SELECTION to Icons.Outlined.Tune, open = open)
     if (agent != null) {
         val models by (when (agent) {
             AgentKind.CLAUDE -> vm.claudeBackend.availableModels

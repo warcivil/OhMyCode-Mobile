@@ -74,19 +74,19 @@ fun AgentPicker(
     selected: AgentKind,
     onSelect: (AgentKind) -> Unit,
     modifier: Modifier = Modifier,
-    agents: Collection<AgentKind> = AgentKind.entries,
+    agents: Collection<AgentKind> = ai.antigem.data.agent.MobileAgent.enabled,
     statusColors: Map<AgentKind, Color> = emptyMap(),
     statusLabels: Map<AgentKind, String> = emptyMap(),
     onNewJarvisChat: (() -> Unit)? = null,
     teamsSelected: Boolean = false,
     onOpenTeams: (() -> Unit)? = null
 ) {
-    val visibleAgents = AgentKind.entries.filter { it in agents }
+    val visibleAgents = ai.antigem.data.agent.MobileAgent.enabled.filter { it in agents }
+    if (visibleAgents.size < 2 && onNewJarvisChat == null && onOpenTeams == null) return
     if (ModernUi.compact) {
         CompactAgentPicker(selected, visibleAgents, statusColors, statusLabels, teamsSelected, onSelect, onNewJarvisChat, onOpenTeams, modifier)
         return
     }
-    if (visibleAgents.size < 2 && onNewJarvisChat == null && onOpenTeams == null) return
     AgentIconRow(
         visibleAgents = visibleAgents, selected = selected, monochrome = ModernUi.monochromePicker,
         modifier = modifier, onSelect = onSelect, statusColors = statusColors, statusLabels = statusLabels,

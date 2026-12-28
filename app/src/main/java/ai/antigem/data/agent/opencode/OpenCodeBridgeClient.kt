@@ -162,6 +162,16 @@ class OpenCodeBridgeClient(private val bridge: AgyBridgeService = AgyBridgeServi
         parsed
     }
 
+    /** Pin the request to the server whose account the user actually opened. */
+    internal suspend fun lamaRpc(target: String, method: String, input: JsonObject): JsonObject {
+        require(method in setOf("get", "saveRoutes", "refresh"))
+        check(target == AuthPreferences.currentBridgeHttpUrl.trimEnd('/'))
+        val body = JsonObject(mapOf("input" to input)).toString().toRequestBody(jsonType)
+        val request = Request.Builder().url("$target/api/opencode/x/rpc/ohmycode.account/$method").post(body).build()
+        val text = execute(request, timeoutMs = 20_000)
+        return requireNotNull(OpenCodeJson.parseToJsonElement(text).obj().o("output"))
+    }
+
     suspend fun get(path: String) = api("GET", path)
 
     internal suspend fun memoryMessages(path: String, onRead: (Long) -> Unit): JsonObject =

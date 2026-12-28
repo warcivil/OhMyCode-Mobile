@@ -1,5 +1,6 @@
 package ai.antigem.ui.onboarding
 
+import ai.antigem.i18n.L
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +90,7 @@ fun OnboardingStepScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "STEP $step OF $total", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                            L.onboarding.host.stepOfTotal(step, total).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
                     }

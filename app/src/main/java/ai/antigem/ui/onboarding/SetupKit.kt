@@ -1,5 +1,7 @@
 package ai.antigem.ui.onboarding
 
+import ai.antigem.R
+import ai.antigem.ui.opencode.mobileString
 import ai.antigem.i18n.L
 import ai.antigem.theme.AppColors
 import ai.antigem.ui.components.chatGlass
@@ -210,7 +212,7 @@ internal fun PermissionAllowButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            L.common.allow, color = ink, fontSize = 14.sp, lineHeight = 20.sp,
+            mobileString(R.string.omc_setup_allow), color = ink, fontSize = 14.sp, lineHeight = 20.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
         )
     }

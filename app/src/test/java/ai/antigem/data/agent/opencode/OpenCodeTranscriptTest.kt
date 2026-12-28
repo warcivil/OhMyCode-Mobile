@@ -15,13 +15,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Replays a real OpenCode 2.2 session (recorded from `opencode serve`): the prompt asks for a shell command, the
+ * Replays the .40 engine session recorded by TestMobileCoreIntegration: the prompt asks for a shell command, the
  * command needs approval (approved once), then the model answers. The same chat is also loaded from the stored
  * history; both must render the same way.
  */
 class OpenCodeTranscriptTest {
 
-    // the recorded session (src/test/resources/opencode/); the tests that replay it are skipped when it is not there
+    // Exercise both Android transcript paths on a session recorded with a local model fixture.
     private fun resource(name: String): JsonArray? =
         javaClass.classLoader?.getResource("opencode/$name")?.readText()?.let { OpenCodeJson.parseToJsonElement(it).jsonArray }
 
@@ -31,7 +31,7 @@ class OpenCodeTranscriptTest {
     private val sessionId by lazy { events.first { it.obj().o("data").str("sessionID") != null }.o("data").str("sessionID")!! }
     private val promptId by lazy { events.first { it.str("type") == "session.inbox.enqueued" }.o("data").str("inboxID")!! }
 
-    private fun needsRecording() = org.junit.Assume.assumeTrue("recorded OpenCode session not present", recorded != null)
+    private fun needsRecording() = assertNotNull("Missing bundled engine recording", recorded)
 
     // a small stored chat: one prompt and its answer
     private val miniHistory = listOf(
@@ -61,7 +61,7 @@ class OpenCodeTranscriptTest {
     fun liveEventsBuildTheTurn() {
         needsRecording()
         val t = OpenCodeTranscript(sessionId)
-        t.addLocalPrompt(promptId, "Run `echo hello-from-shell` in the shell, then tell me exactly what it printed.", emptyList())
+        t.addLocalPrompt(promptId, "Run echo hello-from-shell in the shell, then tell me exactly what it printed.", emptyList())
         var sawApproval = false
         for (e in events) {
             val data = e.o("data") ?: JsonObject(emptyMap())
@@ -98,14 +98,14 @@ class OpenCodeTranscriptTest {
         assertTrue(reply.content.substringAfter("<!-- tool_call:${tool.id} -->").contains("hello-from-shell"))
         assertNotNull(reply.tokenUsage)
         assertTrue(reply.tokenUsage!!.promptTokens > 0)
-        assertEquals("opencode/deepseek-v4.1-flash-free", reply.modelId)
+        assertEquals("ohmylama/kimi-k3", reply.modelId)
     }
 
     @Test
     fun historyMatchesLiveRendering() {
         needsRecording()
         val live = OpenCodeTranscript(sessionId)
-        live.addLocalPrompt(promptId, "Run `echo hello-from-shell` in the shell, then tell me exactly what it printed.", emptyList())
+        live.addLocalPrompt(promptId, "Run echo hello-from-shell in the shell, then tell me exactly what it printed.", emptyList())
         for (e in events) live.apply(e.type(), e.o("data") ?: JsonObject(emptyMap()))
 
         val stored = OpenCodeTranscript(sessionId)

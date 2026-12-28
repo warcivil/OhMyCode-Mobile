@@ -116,7 +116,6 @@ internal fun AboutHelp(support: Boolean, open: (SettingsSection) -> Unit) {
                 }
             }
             DirectoryLinks(
-                SettingsSection.UPDATES to Icons.Outlined.SystemUpdateAlt,
                 SettingsSection.CHANGELOG to Icons.Outlined.History,
                 SettingsSection.TROUBLESHOOT to Icons.Outlined.HealthAndSafety,
                 open = open
@@ -202,13 +201,13 @@ internal fun AppInformation() {
             SettingsDetailRow(details.nativeArchitecture, Build.SUPPORTED_ABIS.firstOrNull() ?: BuildConfig.TARGET_ABI,
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.nativeArchitecture, keywords = "cpu abi"))
         }
-        SearchableSetting(SettingsSection.ABOUT, L.settings.dialog.resourcesRepository, keywords = "discord github community links help") {
+        SearchableSetting(SettingsSection.ABOUT, L.settings.dialog.resourcesRepository, keywords = "github upstream links help") {
             Column {
                 SettingsGroupLabel(details.resourcesRepository)
                 SettingsRowGroup(listOf(
-                    link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Forum),
-                    link(details.githubRepository, "https://github.com/antigem/antigem", Icons.Outlined.Code),
-                    link(details.releaseChangelogs, "https://github.com/antigem/antigem/releases", Icons.Outlined.History)
+                    link(details.githubRepository, "https://github.com/warcivil/OhMyCode-Mobile", Icons.Outlined.Code),
+                    link(details.upstreamProject, "https://github.com/antigem/antigem", Icons.Outlined.Code),
+                    link(details.releaseChangelogs, "https://github.com/warcivil/OhMyCode-Mobile/releases", Icons.Outlined.History)
                 ))
             }
         }

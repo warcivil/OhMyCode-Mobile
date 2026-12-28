@@ -1,6 +1,7 @@
 package ai.antigem.data.local
 
 import ai.antigem.data.agent.AgentPreferences
+import ai.antigem.data.agent.MobileAgent
 import ai.antigem.data.devicelink.*
 import ai.antigem.domain.model.AgentKind
 import ai.antigem.i18n.L
@@ -350,9 +351,6 @@ object LocalServerManager {
         } else {
             authPrefs.getAgyBridgeBinaryPathSync().trim().ifBlank { AuthPreferences.DEFAULT_BRIDGE_BINARY_PATH }
         }
-        val agyCmd = if (isChroot) authPrefs.getChrootAgyBinSync().trim().ifBlank { ai.antigem.data.remote.RemoteServerManager.DEFAULT_AGY_BIN }
-            else authPrefs.getAgyBinaryPathSync().trim().ifBlank { AuthPreferences.DEFAULT_AGY_BINARY_PATH }
-
         val token = authPrefs.getSecurityTokenSync()
         val bridgePort = try {
             java.net.URI(AuthPreferences.currentBridgeHttpUrl).port.takeIf { it > 0 } ?: ai.antigem.BuildConfig.BRIDGE_PORT
@@ -366,41 +364,19 @@ object LocalServerManager {
         }
         val tzOffset = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000
 
-        val binParam = if (agyCmd.isNotBlank()) {
-            " --bin \"$agyCmd\""
-        } else {
-            ""
-        }
-        val claudeCmd = if (isChroot) authPrefs.getChrootClaudeBinSync().trim().ifBlank { ai.antigem.data.remote.RemoteServerManager.DEFAULT_CLAUDE_BIN }
-            else authPrefs.getClaudeBinaryPathSync().trim()
-        val claudeBinParam = if (claudeCmd.isNotBlank() && AgentKind.CLAUDE in AgentPreferences.enabledSync(context)) {
-            " --claude-bin \"$claudeCmd\""
-        } else {
-            ""
-        }
-
         val openCodeCmd = if (isChroot) authPrefs.getChrootOpenCodeBinSync().trim().ifBlank { ai.antigem.data.remote.RemoteServerManager.DEFAULT_OPENCODE_BIN }
-            else authPrefs.getOpenCodeBinaryPathSync().trim()
-        val openCodeBinParam = if (openCodeCmd.isNotBlank() && AgentKind.OPENCODE in AgentPreferences.enabledSync(context)) {
+            else OhMyCodeRuntime.launcher(context).absolutePath
+        val openCodeBinParam = if (openCodeCmd.isNotBlank()) {
             " --opencode-bin \"$openCodeCmd\""
         } else {
             ""
         }
 
-        val codexCmd = if (isChroot) authPrefs.getChrootCodexBinSync().trim().ifBlank { ai.antigem.data.remote.RemoteServerManager.DEFAULT_CODEX_BIN }
-            else authPrefs.getCodexBinaryPathSync().trim()
-        val codexBinParam = if (codexCmd.isNotBlank() && AgentKind.CODEX in AgentPreferences.enabledSync(context)) {
-            " --codex-bin \"$codexCmd\""
-        } else {
-            ""
-        }
-
-        // agents switched off in the app never run (no AGY hub / no Claude Code endpoints)
-        val agentFlags = AgentPreferences.bridgeFlags(context)
+        val agentFlags = MobileAgent.BRIDGE_FLAGS
 
         // --no-proxy-headers: on the phone every app reaches the bridge on loopback, so X-Forwarded-For can't be trusted
         // (it would let them get around the failure limit); an older bridge ignores the flag
-        return "$bridgeCmd -f --token $token -p $bridgePort --hub-port $hubPort --tz-offset $tzOffset --no-proxy-headers$binParam$claudeBinParam$openCodeBinParam$codexBinParam$agentFlags"
+        return "$bridgeCmd -f --token $token -p $bridgePort --hub-port $hubPort --tz-offset $tzOffset --no-proxy-headers$openCodeBinParam$agentFlags"
     }
 
     /**
@@ -502,7 +478,7 @@ object LocalServerManager {
                 url == AuthPreferences.currentBridgeHttpUrl.trimEnd('/') && session === _serverSession.value &&
                 linkWindow == null && chrootBridgeMode == ChrootManager.isActive(app) && !manuallyStopped(app)
 
-            val checkHub = !chrootBridgeMode && AgentKind.AGY in AgentPreferences.enabledSync(app)
+            val checkHub = !chrootBridgeMode && AgentKind.AGY in MobileAgent.enabled
             if (hubOnly && !checkHub) return@submitLocal
             val action = foregroundRecovery(
                 eligible = ::stillLocal,
@@ -583,11 +559,16 @@ object LocalServerManager {
         }
 
         ensureBridgeBinary(appContext)
-        // the bridge starts Claude Code through the app's launcher (--claude-bin)
         LocalEnvironmentManager.ensureGlibcEnvironment(appContext)
-        LocalEnvironmentManager.ensureClaudeWrapper(appContext)
-        // `opencode` in the terminal (only while the in-app install exists)
-        LocalEnvironmentManager.ensureOpenCodeWrapper(appContext)
+        try {
+            check(File(LocalEnvironmentManager.getBinDir(appContext), "node").canExecute()) {
+                appContext.getString(ai.antigem.R.string.omc_missing_node)
+            }
+            OhMyCodeRuntime.ensure(appContext)
+        } catch (e: Exception) {
+            _status.value = LocalServerStatus.Error("OhMyCode: " + e.message.orEmpty())
+            return
+        }
         // `rish` (Shizuku) in the terminal, and the local server's port/key it reads
         ai.antigem.data.adb.DeviceAccess.ensureTerminalCommands(appContext)
         // after an app update the package hooks and the dpkg wrapper are refreshed here too, not only in a new terminal
@@ -596,11 +577,7 @@ object LocalServerManager {
         LocalEnvironmentManager.ensureTermuxApiDispatcher(appContext)
         LocalEnvironmentManager.ensureDefaultPackages(appContext)
 
-        val command = resolveServerCommand(appContext)?.let { base ->
-            if (AgentKind.AGY in AgentPreferences.enabledSync(appContext) &&
-                ai.antigem.data.agent.agy.AgyProvider.supported()
-            ) base + ai.antigem.data.agent.agy.AgyProvider.launchFlags() else base
-        }
+        val command = resolveServerCommand(appContext)
         if (command == null) {
             _status.value = LocalServerStatus.Error("No bridge command")
             return

@@ -165,10 +165,18 @@ object LanguageManager {
         val p = app.getSharedPreferences("app_language", Context.MODE_PRIVATE)
         prefs = p
         aiReply = p.getString("ai_reply", "").orEmpty()
-        val id = p.getString("id", ENGLISH) ?: ENGLISH
+        val device = app.resources.configuration.locales[0].language
+        val initial = if (device == "ru") "ru" else ENGLISH
+        val id = p.getString("id", initial) ?: initial
         if (id != ENGLISH && !activate(id)) {
             android.util.Log.w("LanguageManager", "language $id could not be loaded, showing English")
         }
+    }
+
+    /** Match the in-app language when a mobile view uses Android string resources. */
+    internal fun mobileLanguage(): String? {
+        if (prefs == null) return null
+        return if (currentId == ENGLISH) ENGLISH else load(currentId)?.code?.substringBefore('-') ?: ENGLISH
     }
 
     private fun ctx(): Context = appContext ?: error("LanguageManager.init was not called")

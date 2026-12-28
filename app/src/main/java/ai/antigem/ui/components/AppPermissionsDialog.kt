@@ -65,7 +65,15 @@ object PermissionUtils {
 
     fun hasStoragePermission(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Environment.isExternalStorageManager()
+            // Android can report no primary volume during setup. In that case keep
+            // optional file access off and check again when the activity resumes.
+            try {
+                Environment.isExternalStorageManager()
+            } catch (_: IndexOutOfBoundsException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
         } else {
             ContextCompat.checkSelfPermission(
                 context,

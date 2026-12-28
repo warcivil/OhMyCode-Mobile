@@ -15,9 +15,9 @@ internal data class SettingsAvailability(
     val jarvisEnabled: Boolean,
     val voiceAssistant: Boolean,
     val pcActive: Boolean = false,
-    val analyticsAvailable: Boolean = false,
 ) {
     fun allows(section: SettingsSection): Boolean = when (section) {
+        SettingsSection.UPDATES -> false // This fork has no signed release channel yet.
         SettingsSection.CLAUDE, SettingsSection.CLAUDE_PAGE -> AgentKind.CLAUDE in agents
         SettingsSection.OPENCODE, SettingsSection.OPENCODE_PAGE -> AgentKind.OPENCODE in agents
         SettingsSection.CODEX, SettingsSection.CODEX_PAGE -> AgentKind.CODEX in agents
@@ -30,7 +30,6 @@ internal data class SettingsAvailability(
         SettingsSection.COMMANDS -> AgentKind.AGY in agents
         SettingsSection.DEVELOPER, SettingsSection.DIAGNOSTICS,
         SettingsSection.DEV_LOGS, SettingsSection.DEV_RUNTIME -> developer
-        SettingsSection.ANALYTICS -> analyticsAvailable
         SettingsSection.DONATE -> Donate.enabled
         SettingsSection.ANDROID_DEV -> BuildConfig.TARGET_ABI != "x86_64"
         SettingsSection.UBUNTU_CHROOT, SettingsSection.UBUNTU_SESSION, SettingsSection.UBUNTU_STORAGE, SettingsSection.UBUNTU_NETWORK, SettingsSection.UBUNTU_PACKAGES, SettingsSection.UBUNTU_BACKUP, SettingsSection.UBUNTU_MAINTENANCE -> BuildConfig.HAS_CHROOT && !pcActive
@@ -58,7 +57,6 @@ internal fun jarvisSettingsPages(includeDefaults: Boolean = false): List<Setting
         remote, !remote && ai.antigem.data.local.LocalEnvironmentManager.isInstalled(controller.app),
         prefs.enabled.state.value, prefs.voiceAssistant.state.value,
         ai.antigem.data.pc.PcConnect.active() != null,
-        analyticsAvailable = ai.antigem.data.analytics.AndroidAnalytics.available(controller.app)
     )
     val parameterized = setOf(
         SettingsSection.CLAUDE_PAGE, SettingsSection.OPENCODE_PAGE, SettingsSection.CODEX_PAGE,

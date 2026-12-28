@@ -42,8 +42,15 @@ class ChangelogVersion(
 )
 
 object Changelog {
-    /** Newest first. Built on first use (a few dozen entries, so it's cheap). */
-    val versions: List<ChangelogVersion> by lazy { build(GeneratedChangelog.entries) }
+    // The inherited version.json history describes upstream, not mobile releases.
+    val versions: List<ChangelogVersion> get() = build(listOf(
+        ChangelogEntry(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, "2026-12-28", listOf(
+            L.changelog.mobile.engine,
+            L.changelog.mobile.catalog,
+            L.changelog.mobile.routing,
+            L.changelog.mobile.terminal,
+        ))
+    ))
 
     /** The date of the first release ("Sep 30, 2026"), for the end of the timeline. */
     val firstDateLabel: String? get() = versions.lastOrNull { it.dateLabel != null }?.dateLabel
@@ -79,7 +86,7 @@ object Changelog {
     private fun kindOf(line: String): ChangeKind {
         val first = line.trim().lowercase().split(' ', '(', ':', ',').firstOrNull().orEmpty()
         return when {
-            first.startsWith("add") || first.startsWith("new") || first.startsWith("introduc") || first == "initial" -> ChangeKind.NEW
+            first.startsWith("добав") || first.startsWith("add") || first.startsWith("new") || first.startsWith("introduc") || first == "initial" -> ChangeKind.NEW
             first.startsWith("fix") || first.startsWith("bug") || first == "resolved" -> ChangeKind.FIXED
             first.startsWith("remov") || first.startsWith("drop") || first.startsWith("delet") -> ChangeKind.REMOVED
             else -> ChangeKind.IMPROVED

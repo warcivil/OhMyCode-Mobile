@@ -162,7 +162,7 @@ fun repoSetupPrompt(source: String, agent: AgentKind, kind: RepoSetupKind): Stri
 @Composable
 fun SetupWithAiDialog(source: String, agent: AgentKind, reason: String?, initialKind: RepoSetupKind = RepoSetupKind.ALL, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    var target by remember { mutableStateOf(agent) }
+    val target = ai.antigem.data.agent.MobileAgent.kind
     var kind by remember { mutableStateOf(initialKind) }
     var copied by remember { mutableStateOf(false) }
     val prompt = remember(source, target, kind) { repoSetupPrompt(source, target, kind) }
@@ -187,15 +187,6 @@ fun SetupWithAiDialog(source: String, agent: AgentKind, reason: String?, initial
                 )
 
                 Spacer(Modifier.height(12.dp))
-                Text(L.settings.setupWithAi.installItFor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AgentKind.entries.filter { it != AgentKind.LOCAL }.forEach { a ->
-                        FilterChip(
-                            selected = target == a, onClick = { target = a }, label = { Text(agentName(a), fontSize = 12.sp) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer)
-                        )
-                    }
-                }
                 Text(L.settings.setupWithAi.whatToInstall, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RepoSetupKind.entries.forEach { k ->

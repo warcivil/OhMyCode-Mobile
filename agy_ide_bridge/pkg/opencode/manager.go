@@ -90,9 +90,22 @@ func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".antigem_b
 
 func (m *Manager) configPath() string { return filepath.Join(m.dataDir(), "opencode.json") }
 
+// Android ships its own launcher in noBackupFilesDir. Do not silently substitute a
+// different CLI from PATH when an APK update or storage failure interrupts setup.
+func (m *Manager) bundled() bool {
+	return filepath.IsAbs(m.BinPath) && filepath.Base(m.BinPath) == "launch" && filepath.Base(filepath.Dir(m.BinPath)) == "ohmycode"
+}
+
 // ResolveBinary finds the opencode executable: the flag, $OPENCODE_BIN, PATH, then the installer's usual folders
 // (the official install script puts it in ~/.opencode/bin, which is often not on the bridge's PATH).
 func (m *Manager) ResolveBinary() (string, error) {
+	if m.bundled() {
+		info, err := os.Stat(m.BinPath)
+		if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0111 == 0 {
+			return "", fmt.Errorf("%w: reopen OhMyCode Mobile to restore its engine", errNotInstalled)
+		}
+		return m.BinPath, nil
+	}
 	candidates := []string{}
 	if m.BinPath != "" {
 		candidates = append(candidates, m.BinPath)
@@ -523,6 +536,8 @@ func (m *Manager) Call(ctx context.Context, method, path string, body interface{
 func (m *Manager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/api/opencode")
 	switch {
+	case m.bundled() && (strings.HasPrefix(path, "/cli/") || strings.HasPrefix(path, "/custom-providers")):
+		writeJSON(w, http.StatusForbidden, map[string]interface{}{"success": false, "error": "OhMyCode is managed by the app"})
 	case path == "/commands" && r.Method == http.MethodGet:
 		m.commands.ServeHTTP(w, r)
 	case path == "/x" || strings.HasPrefix(path, "/x/"):

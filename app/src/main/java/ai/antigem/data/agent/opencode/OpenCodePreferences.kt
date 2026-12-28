@@ -9,9 +9,14 @@ import kotlinx.coroutines.flow.asStateFlow
 class OpenCodePreferences(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("opencode_prefs", Context.MODE_PRIVATE)
 
-    private val _model = MutableStateFlow(prefs.getString(KEY_MODEL, "").orEmpty())
+    private val _model = MutableStateFlow(prefs.getString(KEY_MODEL, "").orEmpty().takeIf(::isLamaModelRef).orEmpty())
     /** "provider/model" for new chats; blank = OpenCode's default. */
     val model: StateFlow<String> = _model.asStateFlow()
+
+    private val _recent = MutableStateFlow(
+        recentLamaModels(prefs.getString(KEY_RECENT, null)?.lines() ?: listOf(_model.value))
+    )
+    val recent: StateFlow<List<String>> = _recent.asStateFlow()
 
     private val _agent = MutableStateFlow(prefs.getString(KEY_AGENT, "build") ?: "build")
     val agent: StateFlow<String> = _agent.asStateFlow()
@@ -49,7 +54,10 @@ class OpenCodePreferences(context: Context) {
     }
 
     fun setModel(id: String) {
-        prefs.edit().putString(KEY_MODEL, id).apply()
+        if (id.isNotEmpty() && !isLamaModelRef(id)) return
+        val recent = recentLamaModels(listOf(id) + _recent.value)
+        prefs.edit().putString(KEY_MODEL, id).putString(KEY_RECENT, recent.joinToString("\n")).apply()
+        _recent.value = recent
         _model.value = id
     }
 
@@ -61,13 +69,6 @@ class OpenCodePreferences(context: Context) {
     fun setPermissionMode(mode: String) {
         prefs.edit().putString(KEY_MODE, mode).apply()
         _permissionMode.value = mode
-    }
-
-    /** The provider chip last picked in the model picker (a provider id); blank = All. */
-    fun pickerProvider(): String = prefs.getString(KEY_PICKER_PROVIDER, "").orEmpty()
-
-    fun setPickerProvider(id: String) {
-        prefs.edit().putString(KEY_PICKER_PROVIDER, id).apply()
     }
 
     /** The thinking level last picked for [modelId] (one of its OpenCode variants: "high", "none"…); null = its default. */
@@ -82,12 +83,12 @@ class OpenCodePreferences(context: Context) {
 
     companion object {
         private const val KEY_VARIANT_PREFIX = "variant:"
+        private const val KEY_RECENT = "lama_recent"
         private const val KEY_MODEL = "model"
         private const val KEY_AGENT = "agent"
         private const val KEY_MODE = "permission_mode"
         private const val KEY_HIDDEN_MODELS = "hidden_models"
         private const val KEY_HIDDEN_PROVIDERS = "hidden_providers"
-        private const val KEY_PICKER_PROVIDER = "picker_provider"
         private const val KEY_RESPONSE_TIMEOUT_SEC = "response_timeout_sec"
 
         const val DEFAULT_RESPONSE_TIMEOUT_SEC = 90
@@ -98,5 +99,24 @@ class OpenCodePreferences(context: Context) {
         const val MODE_ASK = "ask"
         /** Allow everything without asking. */
         const val MODE_AUTO = "auto"
+    }
+}
+
+internal fun isLamaModelRef(id: String): Boolean =
+    id.startsWith("$LAMA_PROVIDER/") && id.substringAfter('/').isNotBlank() && id.none(Char::isISOControl)
+
+/** Desktop retains the last five explicit model choices. Hidden models cannot reappear via this list. */
+internal fun recentLamaModels(ids: List<String>): List<String> = ids.asSequence()
+    .filter(::isLamaModelRef)
+    .distinct().take(5).toList()
+
+internal fun <T> lamaModelGroups(
+    shown: List<T>, recent: List<String>, id: (T) -> String, group: (T) -> String
+): List<Pair<String?, List<T>>> {
+    val index = shown.associateBy(id)
+    val first = recent.mapNotNull(index::get)
+    return buildList {
+        if (first.isNotEmpty()) add(null to first)
+        addAll(shown.filterNot { id(it) in recent }.groupBy(group).toList())
     }
 }

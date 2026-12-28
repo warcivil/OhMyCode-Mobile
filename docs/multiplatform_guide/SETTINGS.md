@@ -96,7 +96,6 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `CONNECTIONS` | [22](22.md) | Pending | Pending |
 | `DEVICE_TOOLS` | [38](38.md) | Pending | Pending |
 | `EXTENSIONS` | [25](25.md) | Pending | Pending |
-| `ANALYTICS` | [Telemetry](../telemetry/README.md) | Officially signed Android stable and beta, standard package. Non-alpha debug gets a local preview with the dashboard offline. Alpha and other releases hide this page. All rows LOCAL in every connection mode. No login or agent required. Offline stop available. Live deletion requires service confirmation. No Jarvis or MCP consent setter. | Deferred pending desktop identity, storage and UI |
 | `DATA_RECOVERY` | [38](38.md) | Pending | Pending |
 | `ABOUT_HELP` | [38](38.md) | Pending | Pending |
 | `AGENT_SELECTION` | [23](23.md) | Pending | Pending |
@@ -299,3 +298,20 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `BROWSER` | [19](19.md) | Pending | Pending |
 | `PERMISSIONS` | [19](19.md) | Pending | Pending |
 
+
+## OhMyCode Mobile Android fork
+
+The supported configuration for this preview is local Android Termux with
+the APK-managed engine. The client exposes the OPENCODE pages under
+OhMyCode. SERVER can restart the running server. The application owns the
+engine version. PROVIDERS manages OhMyLama credentials on the connected
+engine. The model picker, recent choices, model visibility and thinking
+preferences belong to the Android client. MCP and SKILLS stay on the
+existing engine target. The inherited updater, other agents and donation
+page are unavailable in this configuration. About links to the fork and
+credits the base project.
+
+The route editor is a chat control. Public pricing and fresh status are
+shared across model rows. Balance and route order come from the connected
+account RPC and are scoped to that target. Changing the endpoint invalidates
+an open editor. A host without route support can display public data only.

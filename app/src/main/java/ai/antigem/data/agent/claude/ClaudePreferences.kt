@@ -1,7 +1,6 @@
 package ai.antigem.data.agent.claude
 
 import android.content.Context
-import ai.antigem.domain.model.AgentKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,11 +12,6 @@ class ClaudePreferences(context: Context) {
 
     private val _voiceLanguage = MutableStateFlow(prefs.getString(KEY_VOICE_LANGUAGE, "en") ?: "en")
     val voiceLanguage: StateFlow<String> = _voiceLanguage.asStateFlow()
-
-    private val _newChatAgent = MutableStateFlow(
-        runCatching { AgentKind.valueOf(prefs.getString(KEY_NEW_CHAT_AGENT, AgentKind.AGY.name)!!) }.getOrDefault(AgentKind.AGY)
-    )
-    val newChatAgent: StateFlow<AgentKind> = _newChatAgent.asStateFlow()
 
     /** The CLI's last `initialize` info (models, commands), so the model list shows at once on the next launch. */
     fun cachedInfo(): ClaudeInitializeInfo? =
@@ -39,11 +33,6 @@ class ClaudePreferences(context: Context) {
         _voiceLanguage.value = language
     }
 
-    fun setNewChatAgent(agent: AgentKind) {
-        prefs.edit().putString(KEY_NEW_CHAT_AGENT, agent.name).apply()
-        _newChatAgent.value = agent
-    }
-
     /** The provider chip last picked in the model picker ("all", "claude" or "@provider"); null = never picked. */
     fun pickerProvider(): String? = prefs.getString(KEY_PICKER_PROVIDER, null)
 
@@ -54,7 +43,6 @@ class ClaudePreferences(context: Context) {
     private companion object {
         const val KEY_DEFAULT_MODE = "default_permission_mode"
         const val KEY_VOICE_LANGUAGE = "voice_language"
-        const val KEY_NEW_CHAT_AGENT = "new_chat_agent"
         const val KEY_INFO_CACHE = "initialize_info_cache"
         const val KEY_PICKER_PROVIDER = "picker_provider"
     }

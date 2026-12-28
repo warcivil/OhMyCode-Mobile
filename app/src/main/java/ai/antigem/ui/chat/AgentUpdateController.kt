@@ -64,7 +64,7 @@ internal class AgentUpdateController(
         val place = GlobalContext.runPlace
         val (id, name) = when (place) {
             GlobalContext.RunPlace.PC -> return null
-            GlobalContext.RunPlace.ANTIGEM -> "termux" to "Termux"
+            GlobalContext.RunPlace.ANTIGEM -> return null // Updated with the APK.
             GlobalContext.RunPlace.CHROOT -> {
                 val root = ChrootManager.activeInstallNow() ?: return null
                 "chroot/${root.path}/${root.user}" to root.name

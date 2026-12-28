@@ -98,7 +98,7 @@ internal fun AgentMemoryScreen(open: (SettingsSection) -> Unit) {
             Spacer(Modifier.height(10.dp))
             Surface(shape = RoundedCornerShape(16.dp), color = ai.antigem.ui.settings.components.settingsCardColor(), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
-                    AgentKind.entries.forEach { agent ->
+                    ai.antigem.data.agent.MobileAgent.enabled.forEach { agent ->
                         val on = agent in agents
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { AgentMemory.setAgent(agent, !on) }.semantics { role = Role.Checkbox; toggleableState = ToggleableState(on) }.padding(vertical = 2.dp),

@@ -105,7 +105,7 @@ internal fun HomeScreenSettingsCard(
     val context = LocalContext.current
     remember { HomePrefs.init(context); HomeSnapshot.load(context) }
     val snap by HomeSnapshot.state.collectAsState()
-    val enabledFlow = remember { ChatViewModelHolder.peek()?.enabledAgents ?: MutableStateFlow(snap?.enabledAgents?.toSet() ?: AgentKind.entries.toSet()) }
+    val enabledFlow = remember { ChatViewModelHolder.peek()?.enabledAgents ?: MutableStateFlow(ai.antigem.data.agent.MobileAgent.enabled) }
     val enabled by enabledFlow.collectAsState()
     val recentOn by HomePrefs.recentInMenu.collectAsState()
     val colors by HomePrefs.colors.collectAsState()

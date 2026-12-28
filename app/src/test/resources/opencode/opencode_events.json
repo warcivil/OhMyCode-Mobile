@@ -1,0 +1,562 @@
+[
+  {
+    "id": "evt_2bce77610001rzB4ejHGBjCuYC",
+    "created": 1798465615376,
+    "type": "session.created",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "slug": "swift-squid",
+      "version": "2.0.24-ohmycode.40",
+      "projectID": "fc1ed4c8f14e34c24d2069e2a6079b728f873e3b",
+      "location": {
+        "directory": "/project"
+      },
+      "subpath": "",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "model": {
+        "id": "kimi-k3",
+        "providerID": "ohmylama"
+      }
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 0,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce7761a001tRbLfFGz4gq3nt",
+    "created": 1798465615386,
+    "type": "session.inbox.enqueued",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "inboxID": "msg_000000000004abcdefghijklmn",
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "item": {
+        "type": "user",
+        "payload": {
+          "text": "Run echo hello-from-shell in the shell, then tell me exactly what it printed."
+        },
+        "delivery": "steer"
+      }
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 1,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce7761e001hXlR1zG1KM1w5f",
+    "created": 1798465615390,
+    "type": "session.execution.started",
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 2,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77627001KK4lrA0Q1F0JZc",
+    "created": 1798465615399,
+    "metadata": {
+      "instructions": {
+        "initial": true
+      }
+    },
+    "type": "session.instructions.updated",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "delta": {
+        "core/date": "0cc4e73d8f3ca64a0bfa2c907368677e395231b2fdabde7a147bd6ebe574a074",
+        "core/environment": "9c9eb8d0872de269791784223a5fe2ea2ff049fb4881eb34a11b74cfe8744a72"
+      }
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 3,
+      "version": 2
+    }
+  },
+  {
+    "id": "evt_2bce7762a001ibvdpB9OICF4jB",
+    "created": 1798465615402,
+    "type": "session.inbox.delivered",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "inboxID": "msg_000000000004abcdefghijklmn"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 4,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce7763e001aZjOAHAB9RPoJu",
+    "created": 1798465615422,
+    "type": "session.usage.updated",
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "cost": 0.000174117,
+      "tokens": {
+        "input": 130,
+        "output": 10,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_2bce7763f001dxuxt3adHDym5J",
+    "created": 1798465615423,
+    "type": "session.renamed",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "title": "Local test"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 6,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77640001e6UzMnhw2KVc3V",
+    "created": 1798465615424,
+    "type": "session.step.started",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "agent": "build",
+      "model": {
+        "id": "kimi-k3",
+        "providerID": "ohmylama",
+        "variant": "default"
+      },
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "started": 1798465615417
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 7,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77641001rJOX7Kwy08YFlf",
+    "created": 1798465615425,
+    "type": "session.tool.input.started",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "id": "call_0",
+      "name": "shell"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 8,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77642001DPoAl9mEzWgfyp",
+    "created": 1798465615426,
+    "type": "session.tool.input.ended",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "id": "call_0",
+      "text": "{\"command\":\"echo hello-from-shell\"}"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 9,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77643001Rpwch7SlIOlwbU",
+    "created": 1798465615427,
+    "type": "session.tool.called",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "id": "call_0",
+      "input": {
+        "command": "echo hello-from-shell"
+      },
+      "executed": false
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 10,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77644001AsU7Ih4u4h3Nws",
+    "created": 1798465615428,
+    "type": "session.step.streamed",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 11,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce776600013U5z3uI94YDMMG",
+    "created": 1798465615456,
+    "type": "permission.asked",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "id": "per_2bce7765f001cfzrT1QkqyeQEk",
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "action": "shell",
+      "resources": [
+        "echo hello-from-shell"
+      ],
+      "save": [
+        "echo *"
+      ],
+      "source": {
+        "type": "tool",
+        "messageID": "msg_2bce77636001abQ5NOygmOXPi0",
+        "id": "call_0"
+      }
+    }
+  },
+  {
+    "id": "evt_2bce77662001pVwhYB2ij5ORqK",
+    "created": 1798465615458,
+    "type": "permission.replied",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "requestID": "per_2bce7765f001cfzrT1QkqyeQEk",
+      "reply": "once"
+    }
+  },
+  {
+    "id": "evt_2bce7766d0010OXN3PgSQrG6Hk",
+    "created": 1798465615469,
+    "type": "shell.created",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "info": {
+        "id": "sh_2bce77662002SMxeUHwZtVsiU5",
+        "status": "running",
+        "command": "echo hello-from-shell",
+        "cwd": "/project",
+        "shell": "/usr/bin/bash",
+        "file": "/project/XDG_DATA_HOME/opencode/shell/fc1ed4c8f14e34c24d2069e2a6079b728f873e3b/sh_2bce77662002SMxeUHwZtVsiU5.out",
+        "metadata": {
+          "sessionID": "ses_000000000003abcdefghijklmn"
+        },
+        "time": {
+          "started": 1798465615459
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_2bce7766d002rEgd27nT5SJ0NY",
+    "created": 1798465615469,
+    "type": "session.tool.progress",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "id": "call_0",
+      "metadata": {
+        "shellID": "sh_2bce77662002SMxeUHwZtVsiU5"
+      }
+    }
+  },
+  {
+    "id": "evt_2bce77672001iJYuPw2VKY8ND8",
+    "created": 1798465615474,
+    "type": "session.tool.success",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "id": "call_0",
+      "content": [
+        {
+          "type": "text",
+          "text": "hello-from-shell\n"
+        }
+      ],
+      "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+      },
+      "executed": false
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 12,
+      "version": 2
+    }
+  },
+  {
+    "id": "evt_2bce77673001ZywQE4gIlc8xwc",
+    "created": 1798465615475,
+    "type": "session.step.ended",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77636001abQ5NOygmOXPi0",
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0.000174117,
+      "tokens": {
+        "input": 130,
+        "output": 10,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 13,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77674001TH16O7gXtkHUxv",
+    "created": 1798465615476,
+    "type": "session.usage.updated",
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "cost": 0.000348234,
+      "tokens": {
+        "input": 260,
+        "output": 20,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_2bce7767e001UxNbZ7JyR3j41H",
+    "created": 1798465615486,
+    "type": "session.step.started",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "agent": "build",
+      "model": {
+        "id": "kimi-k3",
+        "providerID": "ohmylama",
+        "variant": "default"
+      },
+      "assistantMessageID": "msg_2bce77678001CgjJhhjMT6fQ1J",
+      "started": 1798465615483
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 14,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce7767f001Mi4du49g2qIVZK",
+    "created": 1798465615487,
+    "type": "session.text.started",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77678001CgjJhhjMT6fQ1J",
+      "ordinal": 0
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 15,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77681001emXOvATLqF1x1t",
+    "created": 1798465615489,
+    "type": "session.text.delta",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77678001CgjJhhjMT6fQ1J",
+      "ordinal": 0,
+      "delta": "hello-from-shell"
+    }
+  },
+  {
+    "id": "evt_2bce77681002dR4GYo9c6Vgk1j",
+    "created": 1798465615489,
+    "type": "session.text.ended",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77678001CgjJhhjMT6fQ1J",
+      "ordinal": 0,
+      "text": "hello-from-shell"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 16,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77682001E6ooezMthFkfDk",
+    "created": 1798465615490,
+    "type": "session.step.streamed",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77678001CgjJhhjMT6fQ1J"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 17,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77683001FoIZZdho5L73NF",
+    "created": 1798465615491,
+    "type": "session.step.ended",
+    "location": {
+      "directory": "/project"
+    },
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "assistantMessageID": "msg_2bce77678001CgjJhhjMT6fQ1J",
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0.000174117,
+      "tokens": {
+        "input": 130,
+        "output": 10,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 18,
+      "version": 1
+    }
+  },
+  {
+    "id": "evt_2bce77684001nKGxs9DczrLH8q",
+    "created": 1798465615492,
+    "type": "session.usage.updated",
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn",
+      "cost": 0.000522351,
+      "tokens": {
+        "input": 390,
+        "output": 30,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "evt_2bce77684002yCrEl1ODyZk0sn",
+    "created": 1798465615492,
+    "type": "session.execution.succeeded",
+    "data": {
+      "sessionID": "ses_000000000003abcdefghijklmn"
+    },
+    "durable": {
+      "aggregateID": "ses_000000000003abcdefghijklmn",
+      "seq": 19,
+      "version": 1
+    }
+  }
+]

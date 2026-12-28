@@ -7,8 +7,6 @@ import ai.antigem.ui.settings.*
 import ai.antigem.ui.settings.components.*
 import ai.antigem.ui.settings.SettingsSection.*
 import ai.antigem.ui.components.AgentLogo
-import ai.antigem.ui.components.AgentIconRow
-import ai.antigem.ui.components.CompactAgentPickerSample
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.text.font.FontWeight
@@ -111,23 +109,6 @@ internal fun ChatNavigationPage(
         }
         if (section == CHAT_HEADER) part("headerSample", "preview") {
             SettingsPreview { HeaderSample(chatHeaderItems, floating, telemetry) }
-        }
-        if (section == AGENT_PICKER) part("picker", "choices", "settings.modern.picker", "settings.modern.pickerColors") {
-            SettingsCardRow {
-                SearchableSetting(SettingsSection.AGENT_PICKER, L.settings.modern.picker, keywords = "compact switch agents icon row") {
-                    Column(Modifier.fillMaxWidth().selectableGroup()) {
-                        AgentPickerChoice(compact = true)
-                        SettingsRule()
-                        AgentPickerChoice(compact = false)
-                    }
-                }
-                SettingsRule()
-                SearchableSetting(SettingsSection.AGENT_PICKER, L.settings.modern.pickerColors,
-                    keywords = "new chat agent picker icon row logos monochrome color black white grayscale") {
-                    SettingsSwitch(L.settings.modern.pickerColors, !ModernUi.monochromePicker,
-                        { ModernUi.useMonochromePicker(!it) })
-                }
-            }
         }
         if (section == AGENT_PICKER) part("chips", "switch", "settings.modern.chatChips") {
             SettingsCardRow {
@@ -291,42 +272,6 @@ private fun LinkSettings() {
     }
 }
 
-/** Both examples stay visible so the row color can be previewed before changing layouts. */
-@Composable
-private fun AgentPickerChoice(compact: Boolean) {
-    val selected = ModernUi.compact == compact
-    val label = if (compact) L.settings.modern.compact else L.settings.modern.row
-    Column(
-        Modifier.fillMaxWidth().settingsFocusRing()
-            .selectable(selected, role = Role.RadioButton) { ModernUi.useCompactPicker(compact) }
-            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-    ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
-            RadioButton(selected, onClick = null)
-        }
-        EtaSurface(LocalChatScheme.current) {
-            Box(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-                    .padding(vertical = 6.dp).clearAndSetSemantics {},
-                contentAlignment = Alignment.Center
-            ) {
-                if (compact) {
-                    CompactAgentPickerSample(AgentKind.CLAUDE)
-                } else {
-                    val agents = listOf(AgentKind.AGY, AgentKind.CLAUDE, AgentKind.OPENCODE, AgentKind.CODEX)
-                    AgentIconRow(
-                        visibleAgents = agents,
-                        selected = AgentKind.CLAUDE,
-                        monochrome = ModernUi.monochromePicker,
-                        statusColors = agents.associateWith { ai.antigem.theme.AppColors.success }
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun SidebarSample() {
     Column(
@@ -338,9 +283,7 @@ private fun SidebarSample() {
             FilterHeading(L.common.allProjects, false, Modifier.weight(1f))
         }
         if (ModernUi.filterRow) {
-            HistoryFilterIcons(listOf(HistorySource.All, HistorySource.Agent(AgentKind.AGY),
-                HistorySource.Agent(AgentKind.CLAUDE), HistorySource.Agent(AgentKind.OPENCODE),
-                HistorySource.Agent(AgentKind.CODEX)), HistorySource.All)
+            HistoryFilterIcons(listOf(HistorySource.All, HistorySource.Agent(AgentKind.OPENCODE)), HistorySource.All)
         }
         HistorySection(L.drawer.chatHistoryDrawer.today, first = true)
         SessionSample(team = false, selected = true)
@@ -364,7 +307,7 @@ private fun SessionSample(team: Boolean, selected: Boolean = false) {
             Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
-        } else SessionMarker(details, AgentKind.CLAUDE)
+        } else SessionMarker(details, AgentKind.OPENCODE)
     }
 }
 
@@ -387,7 +330,7 @@ private fun HeaderSample(items: List<String>, floating: Boolean, telemetry: Bool
             Column(Modifier.weight(1f)) {
                 Text(L.settings.personal.sampleTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    AgentLogo(AgentKind.CLAUDE, Modifier.size(16.dp))
+                    AgentLogo(AgentKind.OPENCODE, Modifier.size(16.dp))
                     Text(L.settings.eta.sampleProject, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

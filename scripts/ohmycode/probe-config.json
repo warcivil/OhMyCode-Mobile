@@ -1,0 +1,23 @@
+{
+    "model": "ohmylama/mobile-probe",
+    "providers": {
+        "ohmylama": {
+            "models": {
+                "mobile-probe": {
+                    "name": "OhMyCode Mobile Probe",
+                    "modelID": "mobile-probe",
+                    "settings": {
+                        "baseURL": "http://127.0.0.1:18454/v1"
+                    },
+                    "capabilities": {
+                        "tools": true
+                    },
+                    "limit": {
+                        "context": 64000,
+                        "output": 4096
+                    }
+                }
+            }
+        }
+    }
+}

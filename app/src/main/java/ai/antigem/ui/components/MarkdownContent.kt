@@ -1,5 +1,6 @@
 package ai.antigem.ui.components
 
+import ai.antigem.data.agent.opencode.LamaFailure
 import ai.antigem.data.clipboard.SafeClipboard
 import ai.antigem.ui.components.feedselect.FeedBlock
 import ai.antigem.ui.components.feedselect.LocalFeedItem
@@ -1351,7 +1352,19 @@ fun AgentErrorCard(
     var expanded by remember { mutableStateOf(false) }
     val title = error.title.ifBlank { L.components.markdown.agentExecutionError }
     val hasDetails = error.fullError.isNotBlank() || error.rawJson.isNotBlank() || error.errorId.isNotBlank()
-    val reconnect = error.action == ai.antigem.ui.opencode.OpenCodeUiEvents.ACTION_PROVIDERS
+    val failure = LamaFailure.entries.firstOrNull { it.action == error.action }
+    val reconnect = failure == LamaFailure.AUTH
+    val topUp = failure == LamaFailure.BALANCE
+    val hint = when (failure) {
+        LamaFailure.AUTH -> ai.antigem.R.string.omc_failed_auth
+        LamaFailure.BALANCE -> ai.antigem.R.string.omc_failed_balance
+        LamaFailure.BLOCKED -> ai.antigem.R.string.omc_failed_blocked
+        LamaFailure.LIMIT -> ai.antigem.R.string.omc_failed_limit
+        LamaFailure.CONTEXT -> ai.antigem.R.string.omc_failed_context
+        LamaFailure.UNAVAILABLE -> ai.antigem.R.string.omc_failed_unavailable
+        LamaFailure.CONNECTION -> ai.antigem.R.string.omc_failed_connection
+        null -> null
+    }
     Column(modifier.fillMaxWidth().blockMargin(6.dp).messagePanel()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp).heightIn(min = 44.dp),
@@ -1386,7 +1399,7 @@ fun AgentErrorCard(
                     Modifier.size(16.dp), tint = colors.onSurfaceVariant)
             }
         }
-        val message = error.userMessage.takeIf { it.isNotBlank() && it != title }
+        val message = hint?.let { ai.antigem.ui.opencode.mobileString(it) } ?: error.userMessage.takeIf { it.isNotBlank() && it != title }
         val detail = error.shortError.takeIf { it.isNotBlank() && it != title && it != message }
         if (message != null || detail != null) {
             Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
@@ -1411,8 +1424,19 @@ fun AgentErrorCard(
                 Text(L.settings.power.manage)
             }
         }
-        if (reconnect || hasDetails) {
+        if (reconnect || topUp || hasDetails) {
             HorizontalDivider(thickness = .5.dp, color = colors.onSurface.copy(alpha = .1f))
+        }
+        if (topUp) {
+            val browser = androidx.compose.ui.platform.LocalUriHandler.current
+            TextButton(
+                onClick = {
+                    runCatching { browser.openUri(ai.antigem.data.agent.opencode.LAMA_TOPUP_URL) }.onFailure {
+                        android.widget.Toast.makeText(context, ai.antigem.R.string.omc_no_browser, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 6.dp)
+            ) { Text(ai.antigem.ui.opencode.mobileString(ai.antigem.R.string.omc_top_up), fontSize = 13.sp) }
         }
         if (reconnect) {
             TextButton(

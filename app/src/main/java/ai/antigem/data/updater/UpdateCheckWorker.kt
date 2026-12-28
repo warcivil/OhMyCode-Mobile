@@ -127,7 +127,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
             val interval = BackgroundUpdateCheck.get(context)
             val workManager = WorkManager.getInstance(context)
             // debug builds never check for updates (see AppUpdateManager.checkForUpdates)
-            if (!interval.enabled || BuildConfig.DEBUG) {
+            if (!interval.enabled || BuildConfig.DEBUG || BuildConfig.APPLICATION_ID == "ru.omc.app") {
                 workManager.cancelUniqueWork(WORK_NAME)
                 return
             }

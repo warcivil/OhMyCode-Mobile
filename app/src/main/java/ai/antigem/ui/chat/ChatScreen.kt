@@ -554,6 +554,7 @@ fun ChatScreen(
     }
 
     var showModelSelector by remember(currentConv?.id) { mutableStateOf(false) }
+    var inspectLamaModel by remember(currentConv?.id, openCodeBackend) { mutableStateOf<String?>(null) }
     val openChatModelSelector: () -> Unit = { showModelSelector = true }
     var showThinkingSelector by remember { mutableStateOf(false) }
     var showTerminalInspector by remember { mutableStateOf(false) }
@@ -728,7 +729,6 @@ fun ChatScreen(
 
     // Per-agent health for the status dot, accounts, new-chat picker and empty chat (only enabled agents)
     val enabledAgents by viewModel.enabledAgents.collectAsState()
-    val isApplyingAgents by viewModel.isApplyingAgents.collectAsState()
     val claudeStartup by claudeBackend.startupStatus.collectAsState()
     val claudeModelList by claudeBackend.availableModels.collectAsState()
     val claudeModelsError by claudeBackend.modelsError.collectAsState()
@@ -829,9 +829,7 @@ fun ChatScreen(
             state = openCodeState,
             status = openCodeStatus,
             serverRestarting = serverRestarting,
-            // installs right away; Settings → OpenCode shows the progress
             onSetup = {
-                viewModel.openCodeBackend.startCliJob("install")
                 navigation.settings(SettingsLaunch(SettingsRoute.OpenCode(ai.antigem.ui.opencode.OpenCodeSettingsPage.SERVER)))
             },
             onRestartServer = restartLocalServer,
@@ -2476,6 +2474,11 @@ fun ChatScreen(
         }
 
         if (!inputExpanded) {
+            if ((currentConv?.agent ?: newChatAgent) == AgentKind.OPENCODE && !isReadOnlyChat) {
+                ai.antigem.ui.opencode.LamaControls(openCodeBackend) {
+                    navigation.settings(SettingsLaunch(SettingsRoute.OpenCode(ai.antigem.ui.opencode.OpenCodeSettingsPage.PROVIDERS)))
+                }
+            }
             // a Teams member's chat: who it is (tap opens the member's page)
             if (!isInFloatingWindow) {
                 ai.antigem.ui.teams.TeamMemberStrip(vm = viewModel, chatId = currentConv?.id)
@@ -3564,6 +3567,12 @@ fun ChatScreen(
 
     // The agent-specific content is mounted only while the anchored menu is visible.
     if (windowVisible && isClaudeChat) ai.antigem.ui.claude.ClaudeProviderSwitchDialog(viewModel.claudeBackend)
+    if (windowVisible && isOpenCodeChat) inspectLamaModel?.let { model ->
+        ai.antigem.ui.opencode.LamaModelDetails(openCodeBackend, model, onDismiss = { inspectLamaModel = null }) {
+            inspectLamaModel = null
+            navigation.settings(SettingsLaunch(SettingsRoute.OpenCode(ai.antigem.ui.opencode.OpenCodeSettingsPage.PROVIDERS)))
+        }
+    }
     ai.antigem.ui.models.ModelPickerDropdown(
         expanded = windowVisible && showModelSelector,
         name = composerModel.displayName,
@@ -3588,6 +3597,7 @@ fun ChatScreen(
         } else if (isOpenCodeChat) {
             ai.antigem.ui.opencode.OpenCodeModelPicker(
                 viewModel.openCodeBackend,
+                onInspect = { inspectLamaModel = it },
                 onDismiss = dismiss
             )
         } else {
@@ -3628,10 +3638,6 @@ fun ChatScreen(
         ai.antigem.ui.claude.ClaudeLoginDialog(viewModel.claudeAccount) { showClaudeLogin = false }
     }
 
-    // (the first-launch agent choice, Terminal icon and Gemmy questions are steps of the setup now, see OnboardingHost)
-    if (isApplyingAgents) {
-        ai.antigem.ui.agents.AgentsApplyingDialog()
-    }
     if (windowVisible && showClaudeUsage) {
         ai.antigem.ui.claude.ClaudeUsageDialog(viewModel.claudeAccount, viewModel.claudeBackend) { showClaudeUsage = false }
     }

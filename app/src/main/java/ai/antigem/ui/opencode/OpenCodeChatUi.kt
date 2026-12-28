@@ -198,7 +198,10 @@ fun OpenCodeControlsStrip(backend: OpenCodeChatBackend) {
             }
         }
         UsageActions(controls)
-        Action(L.common.browser, Icons.Outlined.Language) { browserDialog = true }
+        // The signed Android bundle ships the engine and uses native Compose for the UI.
+        if (ai.antigem.data.preferences.AuthPreferences.currentRemoteMode) {
+            Action(L.common.browser, Icons.Outlined.Language) { browserDialog = true }
+        }
     }
     if (browserDialog) OpenCodeBrowserDialog(backend) { browserDialog = false }
 }

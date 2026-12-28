@@ -82,10 +82,6 @@ internal fun FreshChatsPage(vm: ChatViewModel, nav: SettingsNavigation) {
                     }
                 }
             }
-            if (agents.isEmpty()) {
-                Spacer(Modifier.height(SettingsGap))
-                DirectoryLinks(SettingsSection.AGENT_SELECTION to Icons.Outlined.Tune, open = nav::open)
-            }
         }
         keys.forEach { key ->
             part("rule:$key", "rule") {
@@ -135,7 +131,6 @@ internal fun ModelRule(vm: ChatViewModel, visit: SettingsVisit, nav: SettingsNav
                 }
             }
         }
-        if (keys.isEmpty()) DirectoryLinks(SettingsSection.AGENT_SELECTION to Icons.Outlined.Tune, open = nav::open)
         return
     }
     val original = draft.original

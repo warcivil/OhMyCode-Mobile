@@ -20,6 +20,7 @@ import ai.antigem.data.remote.AgyHubClient
 import ai.antigem.data.remote.AntiGemGuide
 import ai.antigem.data.remote.PromptExpansion
 import ai.antigem.domain.model.AgentKind
+import ai.antigem.data.agent.MobileAgent
 import ai.antigem.domain.model.AiModel
 import ai.antigem.domain.model.ChatMessage
 import ai.antigem.domain.model.ChatAttachment
@@ -118,7 +119,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     val dshBackend = ai.antigem.data.agent.dsh.DshChatBackend(application, viewModelScope, store, dshPrefs, toolPreviews = true)
 
     /** Agent of the conversation on screen; chat actions go to that agent's backend. */
-    val activeAgent: StateFlow<AgentKind> = store.activeAgent(viewModelScope, AgentKind.AGY)
+    val activeAgent: StateFlow<AgentKind> = store.activeAgent(viewModelScope, MobileAgent.kind)
 
     init {
         // chats opened before show their kept newest part at once while their agent loads them (see messages)
@@ -139,18 +140,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val isLocalActive get() = store.currentConversation.value?.agent == AgentKind.LOCAL
     private val isDshActive get() = store.currentConversation.value?.agent == AgentKind.DSH
 
-    /** Agent used for new chats, picked on the empty chat screen (remembered). */
-    val newChatAgent: StateFlow<AgentKind> = claudePrefs.newChatAgent
-
-    private val agentPrefs = ai.antigem.data.agent.AgentPreferences(application)
-    /** Agents the app runs (Antigravity only until the user chooses). */
-    val enabledAgents: StateFlow<Set<AgentKind>> = agentPrefs.enabled
-    /** The first-launch agent choice was made. */
-    val hasChosenAgents: StateFlow<Boolean> = agentPrefs.hasChosen
-
-    private val _isApplyingAgents = MutableStateFlow(false)
-    /** The bridge is restarting for a new agent selection. */
-    val isApplyingAgents: StateFlow<Boolean> = _isApplyingAgents.asStateFlow()
+    val newChatAgent: StateFlow<AgentKind> = MutableStateFlow(MobileAgent.kind)
+    val enabledAgents: StateFlow<Set<AgentKind>> = MutableStateFlow(MobileAgent.enabled)
 
     private val isClaudeEnabled get() = AgentKind.CLAUDE in enabledAgents.value
     private val isOpenCodeEnabled get() = AgentKind.OPENCODE in enabledAgents.value
@@ -158,53 +149,11 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val isLocalEnabled get() = AgentKind.LOCAL in enabledAgents.value
     private val isDshEnabled get() = AgentKind.DSH in enabledAgents.value
 
-    /**
-     * Applies an agent selection: saves it, starts / stops Claude Code in the app, leaves a chat of a disabled
-     * agent, and restarts the bridge when its flags change (a disabled agent never runs there).
-     */
-    fun applyAgents(agents: Set<AgentKind>) {
-        if (agents.isEmpty()) return
-        val before = enabledAgents.value
-        val firstChoice = !hasChosenAgents.value
-        agentPrefs.setEnabled(agents)
-        if (newChatAgent.value !in agents) claudePrefs.setNewChatAgent(if (AgentKind.AGY in agents) AgentKind.AGY else agents.first())
-        if (AgentKind.CLAUDE in agents) {
-            claudeBackend.start()
-            claudeAccount.refreshStatus()
-        } else {
-            claudeBackend.stop()
-        }
-        if (AgentKind.OPENCODE in agents) openCodeBackend.start() else openCodeBackend.stop()
-        if (AgentKind.CODEX in agents) codexBackend.start() else codexBackend.stop()
-        if (AgentKind.LOCAL in agents) localBackend.start() else localBackend.stop()
-        if (AgentKind.DSH in agents) dshBackend.start() else dshBackend.stop()
-        val cur = store.currentConversation.value
-        if (cur == null || cur.agent !in agents) startNewChat()
-        if (firstChoice) {
-            // first launch: the server waited for this choice and now starts with it. If something started it already
-            // (with the default agents, i.e. Antigravity only), restart it so the chosen agents run.
-            val server = ai.antigem.data.local.LocalServerManager
-            val alreadyUp = server.status.value.let {
-                it is ai.antigem.data.local.LocalServerStatus.Running || it is ai.antigem.data.local.LocalServerStatus.Starting
-            }
-            if (alreadyUp && !ai.antigem.data.preferences.AuthPreferences.currentRemoteMode) {
-                server.startServer(getApplication(), forceRestart = true)
-            } else {
-                server.autoStartOnAppLaunch(getApplication())
-            }
-        } else if (before - AgentKind.LOCAL != agents - AgentKind.LOCAL) {
-            // (the Local agent runs in the app, not on the server: turning it on or off needs no restart)
-            // stop the server completely, then restart the app: it starts the server again with the new agents
-            viewModelScope.launch {
-                _isApplyingAgents.value = true
-                runCatching { ai.antigem.data.local.LocalServerManager.stopServerCompletely() }
-                val app = getApplication<Application>()
-                app.packageManager.getLaunchIntentForPackage(app.packageName)?.component?.let { component ->
-                    app.startActivity(android.content.Intent.makeRestartActivityTask(component))
-                }
-                Runtime.getRuntime().exit(0)
-            }
-        }
+    fun completeAgentSetup() {
+        val app = getApplication<Application>()
+        if (ai.antigem.data.agent.AgentPreferences.hasChosenSync(app)) return
+        ai.antigem.data.agent.AgentPreferences(app).completeSetup()
+        ai.antigem.data.local.LocalServerManager.autoStartOnAppLaunch(app)
     }
 
     private val noQuotas = MutableStateFlow<List<ModelQuota>>(emptyList())
@@ -227,7 +176,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private fun agentOf(conversationId: String): AgentKind =
         allConversations.value.find { it.id == conversationId }?.agent
             ?: store.currentConversation.value?.takeIf { it.id == conversationId }?.agent
-            ?: AgentKind.AGY
+            ?: MobileAgent.kind
 
     private fun claudeNotSupported(action: String) {
         ai.antigem.ui.components.AppToastHelper.showToast(L.chat.viewModel.actionIsNotAvailableInClaude(action), ai.antigem.ui.components.ChatToastType.INFO)
@@ -247,14 +196,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Returns true when the fresh chat on screen was started again with [agent] (a new chat id: the screen moves the typed text along). */
     fun setNewChatAgent(agent: AgentKind): Boolean {
+        if (agent !in MobileAgent.enabled) return false
         val cur = store.currentConversation.value
         val teams = ai.antigem.data.teams.TeamCore
         val linked = cur?.let { teams.pending.value[it.id] }
-        if (linked != null && agent == AgentKind.LOCAL) {
-            ai.antigem.ui.teams.TeamsNav.showUnsupportedAgent()
-            return false
-        }
-        claudePrefs.setNewChatAgent(agent)
         val isFreshChat = cur == null || cur.isEmptyDraft(messages.value, dmHandoff.value)
         if (isFreshChat && cur?.agent != agent) {
             startNewChat(useSharedDraft = cur == null || cur.id == store.newChatDraftId.value)
@@ -411,17 +356,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // a new dsh chat starts dsh only once something is typed (~300 MB while it runs)
         if (isDshActive) dshBackend.warmUp()
     }
-    fun startNewChat(useSharedDraft: Boolean = true) = startNewChat(
-        newChatAgent.value.takeIf { it in enabledAgents.value }
-            ?: if (AgentKind.AGY in enabledAgents.value) AgentKind.AGY else enabledAgents.value.firstOrNull() ?: AgentKind.AGY,
-        useSharedDraft = useSharedDraft
-    )
+    fun startNewChat(useSharedDraft: Boolean = true) =
+        startNewChat(MobileAgent.kind, useSharedDraft = useSharedDraft)
 
     /** New chat with [agent] (e.g. `/clear` in a Claude chat), without changing the new-chat default. */
     fun startNewChat(agent: AgentKind, useSharedDraft: Boolean = false) =
         attachNewChat(agent, useSharedDraft, null)
 
     private fun attachNewChat(agent: AgentKind, useSharedDraft: Boolean, draft: Conversation?) {
+        if (agent !in MobileAgent.enabled) return
         _dmHandoff.value = null
         flushMemoryWait()
         when (agent) {
@@ -478,6 +421,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
     /** [agent]: the chat's agent when the caller knows it (a home-screen link: the chat list may not be loaded yet). */
     fun selectConversation(id: String, agent: AgentKind = agentOf(id)) {
+        if (agent !in MobileAgent.enabled) return
         if (dmHandoff.value?.nativeId != id) _dmHandoff.value = null
         ChatPerf.tap(id, agent.name)
         flushMemoryWait()
@@ -2624,14 +2568,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             android.util.Log.w("ChatViewModel", "Could not register network callback: ${e.message}")
         }
 
+        // The shared connection monitor still owns bridge liveness with --no-hub.
         agyBackend.start()
-        if (isClaudeEnabled) claudeBackend.start()
-        if (isOpenCodeEnabled) openCodeBackend.start()
-        if (isCodexEnabled) codexBackend.start()
-        if (isLocalEnabled) localBackend.start()
-        if (isDshEnabled) dshBackend.start()
-        // the first chat follows the new-chat agent (Antigravity's own start-up chat only fills in when it is AGY)
-        if ((isClaudeEnabled || isOpenCodeEnabled || isCodexEnabled || isLocalEnabled || isDshEnabled) && (newChatAgent.value != AgentKind.AGY || AgentKind.AGY !in enabledAgents.value)) startNewChat()
+        openCodeBackend.start()
+        startNewChat()
         claudeAccount.onAccountChanged = {
             claudeBackend.refreshInfo(force = true)
             viewModelScope.launch { claudeBackend.refreshSessions() }

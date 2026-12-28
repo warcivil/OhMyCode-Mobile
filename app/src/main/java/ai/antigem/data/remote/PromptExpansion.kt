@@ -14,10 +14,16 @@ object PromptExpansion {
     private val TOKEN = Regex("(?<=^|\\s)/(plu:[A-Za-z0-9_-]+(?::[A-Za-z0-9._-]*)?|[A-Za-z0-9][A-Za-z0-9_-]{0,47})(?=\\s|$)")
     private val BLOCK = Regex("<$TAG command=\"([^\"]*)\">[\\s\\S]*?</$TAG>")
 
+    private fun String.indexOfFirstAfterCommand(start: Int): Int {
+        var i = start
+        while (i < length && !this[i].isWhitespace()) i++
+        return i
+    }
+
     /** The rest is the user's question, including any examples of other slash commands. */
     internal fun withGuide(text: String, guide: String): String {
         val start = text.indexOf('/')
-        val end = start + 1 + AntiGemGuide.COMMAND.length
+        val end = text.indexOfFirstAfterCommand(start)
         return text.substring(0, start) + labeled(text.substring(start, end), guide) + text.substring(end)
     }
 
@@ -73,7 +79,7 @@ object PromptExpansion {
         if (!text.contains('/')) return emptyList()
         if (AntiGemGuide.question(text) != null) {
             val start = text.indexOf('/')
-            return listOf(start..start + AntiGemGuide.COMMAND.length)
+            return listOf(start until text.indexOfFirstAfterCommand(start))
         }
         return TOKEN.findAll(text).filter { match ->
             val token = match.groupValues[1]
@@ -167,7 +173,7 @@ object PromptExpansion {
     /** The `/plu` entry point, the EGM commands (when installed) and the user's custom commands, shown in the normal `/` list. */
     fun baseSlashItems(atStart: Boolean = true): List<SlashCommandItem> = buildList {
         if (atStart && CustomSlashCommands.find(AntiGemGuide.COMMAND) == null) {
-            add(SlashCommandItem(AntiGemGuide.COMMAND, "/antigem", ai.antigem.i18n.L.chat.appGuide.description,
+            add(SlashCommandItem(AntiGemGuide.COMMAND, "/${AntiGemGuide.COMMAND}", ai.antigem.i18n.L.chat.appGuide.description,
                 "skill", argumentHint = ai.antigem.i18n.L.chat.appGuide.question, pinned = true))
         }
         add(SlashCommandItem("plu", "/plu:", "Use a custom AntiGem plugin and its skills", "plugin"))

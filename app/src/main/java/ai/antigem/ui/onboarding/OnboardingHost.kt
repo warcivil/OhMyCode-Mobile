@@ -1,13 +1,10 @@
 package ai.antigem.ui.onboarding
 
-import ai.antigem.analytics.Consent
-import ai.antigem.data.analytics.AndroidAnalytics
+import ai.antigem.R
+import ai.antigem.ui.opencode.mobileString
 import ai.antigem.data.local.LocalEnvironmentManager
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
 import ai.antigem.data.preferences.TerminalLauncherManager
 import ai.antigem.data.updater.AppUpdateInfo
-import ai.antigem.domain.model.AgentKind
 import ai.antigem.i18n.L
 import ai.antigem.theme.EtaSurface
 import ai.antigem.theme.LocalChatScheme
@@ -55,17 +52,23 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.launch
 
 /**
- * The setup's pages in order. [number]: its place in "Step x of 5" (0: not counted). The server / PC page is part of
+ * The setup's pages in order. [number]: its place in "Step x of 4" (0: not counted). The server / PC page is part of
  * the Linux step (it is the other answer to "where do the agents run").
  */
-enum class SetupStep(val number: Int) { WELCOME(0), PRIVACY(0), PERMISSIONS(1), LINUX(2), SERVER(2), AGENTS(3), LOOK(4), SAFETY(5), DONE(0) }
+enum class SetupStep(val number: Int) { WELCOME(0), PERMISSIONS(1), LINUX(2), SERVER(2), LOOK(3), SAFETY(4), DONE(0) }
 
-private const val TOTAL_STEPS = 5
+private const val TOTAL_STEPS = 4
+
+internal fun restoredSetupStep(name: String?): SetupStep = when (name) {
+    "PRIVACY" -> SetupStep.PERMISSIONS
+    "AGENTS" -> SetupStep.LOOK
+    else -> SetupStep.entries.firstOrNull { it.name == name } ?: SetupStep.WELCOME
+}
 
 /**
  * The first-launch setup, one full screen with one page at a time (never dialogs on top of each other):
- * Welcome (with language) → optional privacy choice → 1 Permissions → 2 Linux environment (or a server / PC) → 3 Agents →
- * 4 Make it yours (theme, Gemmy, Terminal icon) → 5 Stay safe (the security check) → You're all set.
+ * Welcome (with language) → 1 Permissions → 2 Linux environment (or a server / PC) →
+ * 3 Make it yours (theme, Gemmy, Terminal icon) → 4 Stay safe (the security check) → You're all set.
  *
  * Pages slide in the direction of travel (back slides the other way); the bar on top fills as steps are done. Back
  * goes to the page before, except while installing (nothing can leave an install halfway) and in the security quiz.
@@ -88,13 +91,9 @@ fun OnboardingHost(
     val scope = rememberCoroutineScope()
     val prefs = viewModel.authPreferences
 
-    val analytics = remember { AndroidAnalytics.get(context) }
-    val analyticsState = analytics?.state?.collectAsState()?.value
-    val needsChoice = analyticsState?.record?.consent == Consent.UNDECIDED
     var step by remember { mutableStateOf(resumeStep(context)) }
     var forward by remember { mutableStateOf(true) }
     var linux by remember { mutableStateOf(FirstSetup.linux) }
-    var agents by remember { mutableStateOf(FirstSetup.agents) }
     var gemmy by remember { mutableStateOf(FirstSetup.gemmy) }
     var terminalIcon by remember { mutableStateOf(FirstSetup.terminalIcon) }
     var terminalStyle by remember { mutableStateOf(FirstSetup.terminalStyle) }
@@ -112,11 +111,6 @@ fun OnboardingHost(
         FirstSetup.saveStep(to.name)
     }
 
-    // Skip on replay and after a choice, including a restart mid-setup.
-    LaunchedEffect(step, needsChoice) {
-        if (step == SetupStep.PRIVACY && !needsChoice) go(SetupStep.PERMISSIONS)
-    }
-
     fun setLinux(value: FirstSetup.Linux) {
         linux = value
         FirstSetup.setLinux(value)
@@ -124,11 +118,10 @@ fun OnboardingHost(
 
     val previous: SetupStep? = when (step) {
         SetupStep.WELCOME -> null
-        SetupStep.PRIVACY, SetupStep.PERMISSIONS -> SetupStep.WELCOME
+        SetupStep.PERMISSIONS -> SetupStep.WELCOME
         SetupStep.LINUX -> SetupStep.PERMISSIONS
         SetupStep.SERVER -> SetupStep.LINUX
-        SetupStep.AGENTS -> if (linux == FirstSetup.Linux.SERVER || linux == FirstSetup.Linux.PC) SetupStep.SERVER else SetupStep.LINUX
-        SetupStep.LOOK -> SetupStep.AGENTS
+        SetupStep.LOOK -> if (linux == FirstSetup.Linux.SERVER || linux == FirstSetup.Linux.PC) SetupStep.SERVER else SetupStep.LINUX
         SetupStep.SAFETY -> SetupStep.LOOK
         SetupStep.DONE -> SetupStep.SAFETY
     }
@@ -142,7 +135,6 @@ fun OnboardingHost(
         if (finishing) return
         finishing = true
         scope.launch {
-            val chosen = agents.ifEmpty { setOf(AgentKind.AGY) }
             prefs.setGemmyEnabled(gemmy)
             prefs.setHasSeenGemmyIntro(true)
             prefs.setTerminalLauncherEnabled(terminalIcon)
@@ -151,7 +143,7 @@ fun OnboardingHost(
             TerminalLauncherManager.applyLauncherSetting(context, terminalIcon, terminalStyle)
             prefs.setHasCompletedSecurityReview(true)
             // the agents (and with them the local server) start now
-            viewModel.applyAgents(chosen)
+            viewModel.completeAgentSetup()
             FirstSetup.finish()
             onFinished(linux)
         }
@@ -201,10 +193,9 @@ fun OnboardingHost(
                                 updateInfo = updateInfo,
                                 onOpenUpdate = onOpenUpdate,
                                 onOpenLanguage = { languageOpen = true },
-                                onNext = { go(if (needsChoice) SetupStep.PRIVACY else SetupStep.PERMISSIONS) }
+                                onNext = { go(SetupStep.PERMISSIONS) }
                             )
 
-                            SetupStep.PRIVACY -> if (analytics != null) AnalyticsStep(analytics)
 
                             SetupStep.PERMISSIONS -> PermissionsStep {
                                 // as when the old permissions screen closed: the background service may run now
@@ -216,23 +207,16 @@ fun OnboardingHost(
                             SetupStep.LINUX -> LinuxSetupStep(
                                 authPreferences = prefs,
                                 standalone = false,
-                                onDone = { setLinux(it); go(SetupStep.AGENTS) },
+                                onDone = { setLinux(it); go(SetupStep.LOOK) },
                                 onServerOrPc = { go(SetupStep.SERVER) },
-                                onSkip = { setLinux(FirstSetup.Linux.SKIPPED); go(SetupStep.AGENTS) },
+                                onSkip = { setLinux(FirstSetup.Linux.SKIPPED); go(SetupStep.LOOK) },
                                 onInstallingChange = { installing = it }
                             )
 
                             SetupStep.SERVER -> ServerOrPcStep(
                                 unsupported = unsupported,
-                                onChoose = { setLinux(it); go(SetupStep.AGENTS) },
-                                onSkip = { setLinux(FirstSetup.Linux.SKIPPED); go(SetupStep.AGENTS) }
-                            )
-
-                            SetupStep.AGENTS -> AgentsStep(
-                                selected = agents,
-                                onSelect = { agents = it; FirstSetup.setAgents(it) },
-                                waitingForPlace = linux != FirstSetup.Linux.INSTALLED && linux != FirstSetup.Linux.CHROOT,
-                                onNext = { go(SetupStep.LOOK) }
+                                onChoose = { setLinux(it); go(SetupStep.LOOK) },
+                                onSkip = { setLinux(FirstSetup.Linux.SKIPPED); go(SetupStep.LOOK) }
                             )
 
                             SetupStep.LOOK -> LookStep(
@@ -255,7 +239,7 @@ fun OnboardingHost(
                                     SafetyDoneStep(done, onNext = { go(SetupStep.DONE) }, onRetake = { retakeSafety = true; safetyAtIntro = true })
                                 } else {
                                     SecurityReviewFlow(
-                                        continueLabel = L.common.continueText,
+                                        continueLabel = mobileString(R.string.omc_setup_continue),
                                         onComplete = { passed ->
                                             val result = if (passed) FirstSetup.Safety.PASSED else FirstSetup.Safety.SKIPPED
                                             safety = result
@@ -272,7 +256,6 @@ fun OnboardingHost(
 
                             SetupStep.DONE -> DoneStep(
                                 linux = linux,
-                                agents = agents,
                                 gemmy = gemmy,
                                 terminalIcon = terminalIcon,
                                 safety = safety,
@@ -290,11 +273,9 @@ fun OnboardingHost(
 }
 
 private fun titleOf(step: SetupStep): String = when (step) {
-    SetupStep.PRIVACY -> L.analytics.title
     SetupStep.PERMISSIONS -> L.common.permissions
     SetupStep.LINUX -> L.onboarding.host.titleLinux
     SetupStep.SERVER -> L.onboarding.host.titleServer
-    SetupStep.AGENTS -> L.onboarding.host.titleAgents
     SetupStep.LOOK -> L.onboarding.steps.lookTitle
     SetupStep.SAFETY -> L.onboarding.host.titleSafety
     SetupStep.WELCOME -> L.onboarding.steps.welcomeTitle
@@ -306,11 +287,10 @@ private fun titleOf(step: SetupStep): String = when (step) {
  * halfway, or something changed meanwhile, e.g. notifications turned off).
  */
 private fun resumeStep(context: android.content.Context): SetupStep {
-    val saved = FirstSetup.savedStep()?.let { s -> SetupStep.entries.firstOrNull { it.name == s } } ?: return SetupStep.WELCOME
+    val saved = restoredSetupStep(FirstSetup.savedStep())
     return when {
         saved.ordinal > SetupStep.PERMISSIONS.ordinal && !PermissionUtils.hasNotificationPermission(context) -> SetupStep.PERMISSIONS
         saved.ordinal > SetupStep.SERVER.ordinal && FirstSetup.linux == null -> SetupStep.LINUX
-        saved.ordinal > SetupStep.AGENTS.ordinal && FirstSetup.agents.isEmpty() -> SetupStep.AGENTS
         saved == SetupStep.DONE && FirstSetup.safety == null -> SetupStep.SAFETY
         else -> saved
     }

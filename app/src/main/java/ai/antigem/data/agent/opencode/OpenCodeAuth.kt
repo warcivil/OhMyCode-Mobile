@@ -199,7 +199,14 @@ object OpenCodeAuth {
 
     private val CODE = Regex("""code[:\s]+([A-Z0-9]{3,}(?:-[A-Z0-9]{3,})*)""", RegexOption.IGNORE_CASE)
 
-    fun codeIn(text: String): String? = CODE.find(text)?.groupValues?.get(1)?.takeIf { it.any(Char::isDigit) || it.contains('-') }
+    private val LAMA_CODE = Regex("""Код:\s*([A-F0-9]{6})\b""", RegexOption.IGNORE_CASE)
+    private val LAMA_CONNECT = Regex("""https://ohmylama\.ru/desktop/connect#code=[A-Za-z0-9_-]{43}""")
+
+    internal fun validLamaAttempt(attempt: Attempt): Boolean =
+        attempt.mode == "auto" && LAMA_CONNECT.matches(attempt.url) &&
+            attempt.userCode?.matches(Regex("[A-F0-9]{6}")) == true
+
+    fun codeIn(text: String): String? = LAMA_CODE.find(text)?.groupValues?.get(1) ?: CODE.find(text)?.groupValues?.get(1)?.takeIf { it.any(Char::isDigit) || it.contains('-') }
 
     fun queryParam(url: String, name: String): String? = runCatching {
         val q = java.net.URI(url).rawQuery ?: return null

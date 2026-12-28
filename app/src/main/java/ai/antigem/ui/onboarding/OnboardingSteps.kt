@@ -1,19 +1,17 @@
 package ai.antigem.ui.onboarding
 
+import ai.antigem.R
+import ai.antigem.ui.opencode.mobileString
 import ai.antigem.data.preferences.TerminalLauncherManager
 import ai.antigem.data.updater.AppUpdateInfo
-import ai.antigem.domain.model.AgentKind
 import ai.antigem.i18n.L
 import ai.antigem.i18n.LanguageManager
 import ai.antigem.i18n.LanguageRepo
 import ai.antigem.theme.AppColors
 import ai.antigem.theme.isAppInDarkTheme
-import ai.antigem.ui.agents.AgentMark
-import ai.antigem.ui.agents.AgentSelector
 import ai.antigem.ui.components.AppPermissionsCard
 import ai.antigem.ui.components.GemmyPreview
 import ai.antigem.ui.components.chatGlass
-import ai.antigem.ui.components.label
 import ai.antigem.ui.components.rememberAppPermissionsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -25,7 +23,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -100,7 +97,7 @@ internal fun WelcomeStep(updateInfo: AppUpdateInfo?, onOpenUpdate: () -> Unit, o
     // the phone speaks another language: is the app translated into it? (only then is the list fetched)
     val phoneLanguage = remember { java.util.Locale.getDefault().language.lowercase() }
     LaunchedEffect(phoneLanguage) {
-        if (phoneLanguage.isNotEmpty() && phoneLanguage != LanguageManager.ENGLISH) LanguageRepo.refresh(maxAgeMs = 10 * 60_000L)
+        if (phoneLanguage.isNotEmpty() && phoneLanguage != LanguageManager.ENGLISH && phoneLanguage != "ru") LanguageRepo.refresh(maxAgeMs = 10 * 60_000L)
     }
     val suggestion = if (phoneLanguage.isEmpty() || phoneLanguage == LanguageManager.ENGLISH || LanguageManager.currentId != LanguageManager.ENGLISH) null
     else LanguageRepo.packs.filter { it.code.substringBefore('-').substringBefore('_').lowercase() == phoneLanguage }.maxByOrNull { it.percent }
@@ -212,7 +209,7 @@ internal fun PermissionsStep(onNext: () -> Unit) {
         bottom = {
             // one button: asks for notifications first, then goes on
             SetupPrimaryButton(
-                text = if (state.notification) L.common.continueText else L.onboarding.steps.allowNotifications,
+                text = if (state.notification) mobileString(R.string.omc_setup_continue) else L.onboarding.steps.allowNotifications,
                 onClick = { if (state.notification) onNext() else state.requestNotification() },
                 icon = if (state.notification) Icons.AutoMirrored.Filled.ArrowForward else Icons.Outlined.NotificationsActive
             )
@@ -232,51 +229,9 @@ internal fun PermissionsStep(onNext: () -> Unit) {
     }
 }
 
-// ------------------------------------------------------------------ agents
-
-/** Step 3: which agents the app runs (the same cards as Settings → Agents). Applied when the setup finishes. */
-@Composable
-internal fun AgentsStep(selected: Set<AgentKind>, onSelect: (Set<AgentKind>) -> Unit, waitingForPlace: Boolean, onNext: () -> Unit) {
-    SetupPage(
-        icon = null,
-        hero = {
-            BoxWithConstraints {
-                val markSize = ((maxWidth - 36.dp) / AgentKind.entries.size).coerceIn(12.dp, 28.dp)
-                Row(
-                    Modifier.chatGlass(CircleShape).padding(8.dp).clearAndSetSemantics { },
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    AgentKind.entries.forEach { AgentMark(it, size = markSize) }
-                }
-            }
-        },
-        title = L.agents.setupUi.chooseYourAgents,
-        subtitle = L.agents.setupUi.tickTheCodingAgentsYouWant,
-        bottom = {
-            SetupPrimaryButton(
-                text = when (selected.size) {
-                    0 -> L.agents.setupUi.pickAtLeastOneAgent
-                    1 -> L.agents.setupUi.continueWithValue(selected.first().label())
-                    else -> L.agents.setupUi.continueWithSelectedcountAgents(selected.size)
-                },
-                enabled = selected.isNotEmpty(),
-                onClick = onNext
-            )
-        }
-    ) {
-        AgentSelector(selected, onSelect, modifier = Modifier.staggerIn(2), allowEmpty = true) {
-            Modifier.chatGlass(SetupShape)
-        }
-        if (waitingForPlace) {
-            Spacer(Modifier.height(12.dp))
-            Text(L.onboarding.steps.agentsLater, fontSize = 12.sp, lineHeight = 17.sp, color = AppColors.textSecondary, textAlign = TextAlign.Center)
-        }
-    }
-}
-
 // ------------------------------------------------------------------ look
 
-/** Step 4 follows the current system appearance until a card is picked. */
+/** Step 3 follows the current system appearance until a card is picked. */
 @Composable
 internal fun LookStep(
     onThemeMode: (String) -> Unit,
@@ -291,7 +246,7 @@ internal fun LookStep(
         icon = Icons.Outlined.Palette,
         title = L.onboarding.steps.lookTitle,
         subtitle = L.onboarding.steps.lookSubtitle,
-        bottom = { SetupPrimaryButton(L.common.continueText, onNext, icon = Icons.AutoMirrored.Filled.ArrowForward) }
+        bottom = { SetupPrimaryButton(mobileString(R.string.omc_setup_continue), onNext, icon = Icons.AutoMirrored.Filled.ArrowForward) }
     ) {
         SetupModePicker(onThemeMode)
         Spacer(Modifier.height(18.dp))
@@ -351,7 +306,7 @@ internal fun LookStep(
 
 // ------------------------------------------------------------------ safety (already done)
 
-/** Step 5 when the check was already answered (Back from the last page, or the setup opened again): its result. */
+/** Step 4 when the check was already answered (Back from the last page, or the setup opened again): its result. */
 @Composable
 internal fun SafetyDoneStep(result: FirstSetup.Safety, onNext: () -> Unit, onRetake: () -> Unit) {
     val passed = result == FirstSetup.Safety.PASSED
@@ -361,7 +316,7 @@ internal fun SafetyDoneStep(result: FirstSetup.Safety, onNext: () -> Unit, onRet
         title = if (passed) L.onboarding.securityReview.passedTitle else L.onboarding.steps.safetySkippedTitle,
         subtitle = L.onboarding.steps.safetyDoneText,
         bottom = {
-            SetupPrimaryButton(L.common.continueText, onNext, icon = Icons.AutoMirrored.Filled.ArrowForward)
+            SetupPrimaryButton(mobileString(R.string.omc_setup_continue), onNext, icon = Icons.AutoMirrored.Filled.ArrowForward)
             SetupTextButton(L.onboarding.steps.takeAgain, onRetake)
         }
     ) {}
@@ -376,7 +331,6 @@ internal fun SafetyDoneStep(result: FirstSetup.Safety, onNext: () -> Unit, onRet
 @Composable
 internal fun DoneStep(
     linux: FirstSetup.Linux?,
-    agents: Set<AgentKind>,
     gemmy: Boolean,
     terminalIcon: Boolean,
     safety: FirstSetup.Safety?,
@@ -423,7 +377,6 @@ internal fun DoneStep(
                             linux == FirstSetup.Linux.INSTALLED || linux == FirstSetup.Linux.CHROOT
                         )
                     )
-                    add(Triple(L.settings.dialog.agents, agents.joinToString(", ") { it.label() }, true))
                     add(Triple(L.common.theme, if (isAppInDarkTheme()) L.settings.dialog.dark else L.settings.dialog.light, true))
                     add(Triple(L.onboarding.steps.sumGemmy, if (gemmy) L.common.on else L.common.off, true))
                     add(Triple(L.onboarding.steps.sumTerminalIcon, if (terminalIcon) L.common.on else L.common.off, true))

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "msg_000000000004abcdefghijklmn",
+    "text": "Run echo hello-from-shell in the shell, then tell me exactly what it printed.",
+    "time": {
+      "created": 1798465615402
+    },
+    "type": "user"
+  },
+  {
+    "agent": "build",
+    "content": [
+      {
+        "executed": false,
+        "id": "call_0",
+        "name": "shell",
+        "state": {
+          "content": [
+            {
+              "text": "hello-from-shell\n",
+              "type": "text"
+            }
+          ],
+          "input": {
+            "command": "echo hello-from-shell"
+          },
+          "metadata": {
+            "exit": 0,
+            "status": "completed",
+            "truncated": false
+          },
+          "status": "completed"
+        },
+        "time": {
+          "completed": 1798465615474,
+          "created": 1798465615425,
+          "ran": 1798465615427
+        },
+        "type": "tool"
+      }
+    ],
+    "cost": 0.000174117,
+    "finish": "tool-calls",
+    "id": "msg_2bce77636001abQ5NOygmOXPi0",
+    "model": {
+      "id": "kimi-k3",
+      "providerID": "ohmylama",
+      "variant": "default"
+    },
+    "rawFinish": "tool_calls",
+    "time": {
+      "completed": 1798465615475,
+      "created": 1798465615417,
+      "streamed": 1798465615428
+    },
+    "tokens": {
+      "cache": {
+        "read": 0,
+        "write": 0
+      },
+      "input": 130,
+      "output": 10,
+      "reasoning": 0
+    },
+    "type": "assistant"
+  },
+  {
+    "agent": "build",
+    "content": [
+      {
+        "text": "hello-from-shell",
+        "type": "text"
+      }
+    ],
+    "cost": 0.000174117,
+    "finish": "stop",
+    "id": "msg_2bce77678001CgjJhhjMT6fQ1J",
+    "model": {
+      "id": "kimi-k3",
+      "providerID": "ohmylama",
+      "variant": "default"
+    },
+    "rawFinish": "stop",
+    "time": {
+      "completed": 1798465615491,
+      "created": 1798465615483,
+      "streamed": 1798465615490
+    },
+    "tokens": {
+      "cache": {
+        "read": 0,
+        "write": 0
+      },
+      "input": 130,
+      "output": 10,
+      "reasoning": 0
+    },
+    "type": "assistant"
+  },
+  {
+    "id": "msg_2bce77684002yCrEl1ODyZk0sn",
+    "outcome": "succeeded",
+    "time": {
+      "created": 1798465615492
+    },
+    "type": "idle"
+  }
+]

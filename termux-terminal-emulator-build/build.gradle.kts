@@ -11,7 +11,7 @@ check(terminalMakefile.isFile) {
 android {
     namespace = "com.termux.terminal"
     compileSdk = 37
-    ndkVersion = libs.versions.androidNdk.get()
+    ndkVersion = providers.gradleProperty("mobileNdk").orElse(libs.versions.androidNdk).get()
 
     defaultConfig {
         minSdk = 24

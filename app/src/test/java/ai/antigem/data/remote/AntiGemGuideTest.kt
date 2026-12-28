@@ -34,6 +34,14 @@ class AntiGemGuideTest {
         }
     }
 
+    @Test fun mobileCommandPreservesQuestionAndSelectsTheEntireToken() {
+        val typed = " /ohmycode Как выбрать маршрут?"
+        assertEquals("Как выбрать маршрут?", AntiGemGuide.question(typed))
+        assertEquals(listOf(1..9), PromptExpansion.commandRanges(typed))
+        assertEquals(typed, PromptExpansion.collapse(PromptExpansion.withGuide(typed, "Read the guide")))
+        assertNull(AntiGemGuide.question("/ohmycode-x"))
+    }
+
     @Test fun aPreexistingCustomCommandStillWins() {
         val old = CustomSlashCommand("antigem", expansion = "old command")
         CustomSlashCommands.commands.add(old)

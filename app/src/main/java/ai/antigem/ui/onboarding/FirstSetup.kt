@@ -1,6 +1,5 @@
 package ai.antigem.ui.onboarding
 
-import ai.antigem.domain.model.AgentKind
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,14 +12,13 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * People who used the app before this setup existed count as set up when they had already picked their agents (the old
  * first-launch step). That is looked at once, the first time this version starts, so a new user who closes the app in
- * the middle of the new setup (after its agents step) is not taken for one of them.
+ * the middle of the new setup is not taken for one of them.
  */
 object FirstSetup {
     private const val PREFS = "first_setup"
     private const val KEY_DONE = "done"
     private const val KEY_STEP = "step"
     private const val KEY_LINUX = "linux"
-    private const val KEY_AGENTS = "agents"
     private const val KEY_GEMMY = "gemmy"
     private const val KEY_TERMINAL_ICON = "terminal_icon"
     private const val KEY_TERMINAL_STYLE = "terminal_style"
@@ -68,15 +66,6 @@ object FirstSetup {
         prefs?.edit()?.apply { if (value == null) remove(KEY_LINUX) else putString(KEY_LINUX, value.name) }?.apply()
     }
 
-    /** The agents ticked on the agents step (applied when the setup finishes); empty until then. */
-    val agents: Set<AgentKind>
-        get() = prefs?.getStringSet(KEY_AGENTS, null).orEmpty()
-            .mapNotNull { n -> AgentKind.entries.firstOrNull { it.name == n } }.toSet()
-
-    fun setAgents(value: Set<AgentKind>) {
-        prefs?.edit()?.putStringSet(KEY_AGENTS, value.map { it.name }.toSet())?.apply()
-    }
-
     val gemmy: Boolean get() = prefs?.getBoolean(KEY_GEMMY, true) ?: true
 
     fun setGemmy(on: Boolean) {
@@ -108,12 +97,11 @@ object FirstSetup {
 
     /**
      * Developer options → Replay first-run setup: the setup opens again on its first page. Its answers start as the app
-     * is now ([agents], [gemmy], the Terminal icon), so going through it without changing anything keeps everything.
+     * is now ([gemmy], the Terminal icon), so going through it without changing anything keeps everything.
      */
-    fun replay(agents: Set<AgentKind>, gemmy: Boolean, terminalIcon: Boolean, terminalStyle: String) {
+    fun replay(gemmy: Boolean, terminalIcon: Boolean, terminalStyle: String) {
         val p = prefs ?: return
         p.edit()
-            .putStringSet(KEY_AGENTS, agents.map { it.name }.toSet())
             .putBoolean(KEY_GEMMY, gemmy)
             .putBoolean(KEY_TERMINAL_ICON, terminalIcon)
             .putString(KEY_TERMINAL_STYLE, terminalStyle)

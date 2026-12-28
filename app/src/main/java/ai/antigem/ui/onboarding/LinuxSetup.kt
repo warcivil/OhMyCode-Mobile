@@ -333,7 +333,7 @@ internal fun LinuxSetupStep(
                     subtitle = if (chroot) L.onboarding.linuxSetup.chrootReady else L.onboarding.linuxSetup.installedSubtitle,
                     bottom = {
                         SetupPrimaryButton(
-                            text = if (standalone) L.settings.fullScreenLocalToolsInstaller.continueToAntigem else L.onboarding.linuxSetup.nextAgents,
+                            text = if (standalone) L.settings.fullScreenLocalToolsInstaller.continueToAntigem else L.onboarding.steps.lookTitle,
                             icon = Icons.AutoMirrored.Filled.ArrowForward,
                             onClick = { onDone(if (chroot) FirstSetup.Linux.CHROOT else FirstSetup.Linux.INSTALLED) }
                         )

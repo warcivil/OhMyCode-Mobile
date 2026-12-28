@@ -1,9 +1,9 @@
 package ai.antigem.ui.opencode
 
+import ai.antigem.R
 import ai.antigem.ui.components.RefreshIconButton
 import ai.antigem.ui.settings.components.SettingsActions
 import ai.antigem.ui.components.AppModalBottomSheet
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -36,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -110,18 +109,6 @@ import ai.antigem.ui.settings.search.searchableSetting
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 
-/** Frequently used sign-in methods, in display order. */
-private val QUICK get() = listOf(
-    Triple("openai", "ChatGPT / OpenAI", L.opencode.providers.chatgptPlusProOrAnApi),
-    Triple("github-copilot", L.opencode.providers.githubCopilot, L.opencode.providers.yourCopilotSubscription),
-    Triple("claude-agent", L.opencode.providers.claudeSubscription, L.opencode.providers.usesClaudeCodesLogin),
-    Triple("xai", "SuperGrok / xAI", L.opencode.providers.grokSubscriptionOrApiKey),
-    Triple("opencode", L.opencode.providers.opencodeZen, L.opencode.providers.opencodeConsoleAccount),
-    Triple("opencode-go", L.opencode.providers.opencodeGo, L.opencode.providers.opencodesPlanKey),
-    Triple("openrouter", "OpenRouter", L.opencode.providers.hundredsOfModelsKey),
-    Triple("anthropic", L.opencode.providers.anthropicApi, L.opencode.providers.claudeModelsKey)
-)
-
 private fun toast(msg: String, ok: Boolean = true) = AppToastHelper.showToast(msg, if (ok) ChatToastType.SUCCESS else ChatToastType.ERROR)
 
 private fun methodIcon(m: OpenCodeAuth.Method): ImageVector = when {
@@ -158,11 +145,10 @@ fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
     var renaming by remember { mutableStateOf<AccountTarget?>(null) }
     var disconnecting by remember { mutableStateOf<AccountTarget?>(null) }
     var busyCredentialId by remember { mutableStateOf<String?>(null) }
-    var showAll by remember { mutableStateOf(false) }
 
     suspend fun reload() {
         loading = true
-        backend.client.integrations().onSuccess { integrations = it; error = null }.onFailure { error = it.message }
+        backend.client.integrations().onSuccess { integrations = it.filter { item -> item.id == "ohmylama" }; error = null }.onFailure { error = it.message }
         backend.client.credentials().onSuccess { credentials = it }
         loading = false
     }
@@ -228,7 +214,7 @@ fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
                                 scope.launch {
                                     busyCredentialId = conn.id
                                     backend.client.activateCredential(conn.id)
-                                        .onSuccess { toast(L.opencode.providers.nowUsingLabel(label)); backend.refreshModels() }
+                                        .onSuccess { toast(L.opencode.providers.nowUsingLabel(label)); backend.lama.invalidateAccount(); backend.refreshModels() }
                                         .onFailure { toast(L.opencode.providers.couldNotSwitchMessage(it.message), ok = false) }
                                     reload()
                                     busyCredentialId = null
@@ -274,36 +260,23 @@ fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
     )) {
         Text(L.common.connect, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(8.dp))
-        QUICK.filter { it.first in byId }.forEachIndexed { index, (id, title, hint) ->
-            val integ = byId.getValue(id)
-            if (index > 0) ai.antigem.ui.settings.components.SettingsRule(40.dp)
-            ai.antigem.ui.settings.McpPresetRow(
-                tag = Modifier, name = title, subtitle = hint, icon = Icons.AutoMirrored.Outlined.Login,
-                added = integ.connected, addedLabel = L.opencode.providers.connectedTapToAddAnother
-            ) { signingIn = integ }
-        }
-        Spacer(Modifier.height(10.dp))
-        Button(
-            onClick = { showAll = true },
-            enabled = integrations.isNotEmpty(),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Outlined.Search, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-            Text(L.opencode.providers.allValueProviders(integrations.size.takeIf { it > 0 } ?: ""))
+        byId["ohmylama"]?.let { integ ->
+            Button(
+                onClick = { signingIn = integ },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.Login, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (integ.connected) L.opencode.providers.addAnotherAccount else "OhMyLama")
+            }
         }
     }
 
-    if (showAll) {
-        AllProvidersSheet(integrations.filter { it.signInMethods.isNotEmpty() }, onDismiss = { showAll = false }) {
-            showAll = false
-            signingIn = it
-        }
-    }
     signingIn?.let { integ ->
         ProviderSignInSheet(backend, integ, onDismiss = { signingIn = null }) {
             signingIn = null
+            backend.lama.invalidateAccount()
             backend.refreshModels()
             scope.launch { reload() }
         }
@@ -326,6 +299,7 @@ fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
             onDismiss = { disconnecting = null },
             onDisconnected = {
                 disconnecting = null
+                backend.lama.invalidateAccount()
                 backend.refreshModels()
                 scope.launch { reload() }
             }
@@ -530,59 +504,18 @@ private fun ModelsCard(backend: OpenCodeChatBackend) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AllProvidersSheet(list: List<OpenCodeAuth.Integration>, onDismiss: () -> Unit, onPick: (OpenCodeAuth.Integration) -> Unit) {
-    var query by remember { mutableStateOf("") }
-    AppModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
-            Text(L.opencode.providers.connectAProvider, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
-                value = query, onValueChange = { query = it }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text(L.opencode.providers.searchListcountProviders(list.size)) },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
-            val shown = list.filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
-                items(shown, key = { it.id }) { integ ->
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(integ) }.padding(horizontal = 8.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(integ.name, fontSize = 14.sp)
-                            Text(
-                                integ.signInMethods.joinToString(" · ") { m ->
-                                    when { m.isKey -> "key"; m.isExternal -> L.opencode.providers.serverLogin; else -> L.opencode.providers.signIn }
-                                }.let { s -> s.split(" · ").distinct().joinToString(" · ") },
-                                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                            )
-                        }
-                        if (integ.connected) Text(L.opencode.providers.connected, fontSize = 11.sp, color = OpenCodeAccent)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /**
  * Signing in to one provider: pick the method (when it has several), answer its questions, then the key, the
  * device code, the browser (with the server-mode address step) or the server's own login.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAuth.Integration, onDismiss: () -> Unit, onConnected: () -> Unit) {
+internal fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAuth.Integration, onDismiss: () -> Unit, onConnected: () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val remote = AuthPreferences.currentRemoteMode
+    val isLama = integ.id == "ohmylama"
+    val invalidLogin = mobileString(R.string.omc_invalid_login)
     val methods = integ.signInMethods.sortedBy { m ->
         // in server mode the device code works best; on the phone the browser sign-in is as good
         when { m.isOAuth && m.looksLikeDeviceCode -> 0; m.isOAuth -> if (remote) 2 else 0; m.isExternal -> 1; else -> 3 }
@@ -680,7 +613,7 @@ private fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAut
                     }
                     Spacer(Modifier.height(10.dp))
                     if (code != null) {
-                        Text(L.opencode.providers.enterThisCodeOnTheSign, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                        Text(if (isLama) mobileString(R.string.omc_compare_code) else L.opencode.providers.enterThisCodeOnTheSign, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                         Spacer(Modifier.height(6.dp))
                         Surface(
                             shape = RoundedCornerShape(14.dp), color = OpenCodeAccent.copy(alpha = 0.1f),
@@ -702,7 +635,7 @@ private fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAut
                     }
                     Button(
                         onClick = {
-                            if (code != null) ai.antigem.data.security.SecretClipboard.copy(context, "Code", code)
+                            if (code != null && !isLama) ai.antigem.data.security.SecretClipboard.copy(context, "Code", code)
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 .onFailure { toast(L.opencode.providers.noBrowserToOpenThePage, ok = false) }
                         },
@@ -711,7 +644,7 @@ private fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAut
                         modifier = Modifier.fillMaxWidth().height(48.dp)
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(17.dp)); Spacer(Modifier.width(6.dp))
-                        Text(if (code != null) L.opencode.providers.copyCodeOpenSignInPage else L.opencode.providers.openSignInPage)
+                        Text(if (isLama) mobileString(R.string.omc_open_sign_in) else if (code != null) L.opencode.providers.copyCodeOpenSignInPage else L.opencode.providers.openSignInPage)
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -818,10 +751,15 @@ private fun ProviderSignInSheet(backend: OpenCodeChatBackend, integ: OpenCodeAut
                                         .onSuccess { finish(L.settings.agents.connected(integ.name)) }.onFailure { failed = it.message }
                                     else -> backend.client.startOAuth(integ.id, m.id.orEmpty(), answer, label)
                                         .onSuccess { a ->
+                                            if (isLama && !OpenCodeAuth.validLamaAttempt(a)) {
+                                                backend.cancelSignIn(integ.id, a.id)
+                                                failed = invalidLogin
+                                                return@onSuccess
+                                            }
                                             attempt = a
                                             now = System.currentTimeMillis()
-                                            // a device code or a browser page: open it right away (the code is copied first)
-                                            a.userCode?.let { c -> ai.antigem.data.security.SecretClipboard.copy(context, "Code", c) }
+                                            // OhMyLama displays the same code in the browser. The user compares it.
+                                            if (!isLama) a.userCode?.let { c -> ai.antigem.data.security.SecretClipboard.copy(context, "Code", c) }
                                             if (a.url.isNotBlank() && a.userCode == null) {
                                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                             }

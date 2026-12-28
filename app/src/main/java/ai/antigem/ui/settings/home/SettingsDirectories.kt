@@ -75,10 +75,6 @@ internal fun SettingsDirectory(
             )
         )
         AGENTS -> listOf(
-            null to listOf(
-                link(AGENT_SELECTION, Icons.Outlined.Tune),
-                link(UPDATES, Icons.Outlined.SystemUpdateAlt, L.settings.agentUpdates.title)
-            ),
             null to agentLinks(),
             L.settings.home.shared to listOf(
                 link(GLOBAL_CONTEXT, Icons.Outlined.Subject), link(ENVIRONMENT, Icons.Outlined.DataObject),
@@ -123,7 +119,6 @@ internal fun SettingsDirectory(
                 }
                 add(id.parent.title to rows)
             }
-            add(null to listOf(link(AGENT_SELECTION, Icons.Outlined.Tune)))
         }
         else -> emptyList()
     }

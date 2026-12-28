@@ -86,8 +86,7 @@ internal fun JarvisSetup(checks: MutableMap<AgentKind, Boolean>, open: (Settings
         }
     }
     if (agent == null || agent !in enabled) {
-        DirectoryLinks(SettingsSection.JARVIS_AGENT to Icons.Outlined.SmartToy,
-            SettingsSection.AGENT_SELECTION to Icons.Outlined.Tune, open = open)
+        DirectoryLinks(SettingsSection.JARVIS_AGENT to Icons.Outlined.SmartToy, open = open)
         return
     }
     searchDependency(!voice, "settings.assistants.setupAgent", L.settings.assistants.setupAgent) {

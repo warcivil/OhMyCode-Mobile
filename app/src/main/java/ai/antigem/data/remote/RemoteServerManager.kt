@@ -471,7 +471,7 @@ object RemoteServerManager {
         val installDir = bin.substringBeforeLast('/')
         val p = plan(context)
         val tz = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000
-        val enabledAgents = ai.antigem.data.agent.AgentPreferences.enabledSync(context)
+        val enabledAgents = ai.antigem.data.agent.MobileAgent.enabled
         val claudeEnabled = ai.antigem.domain.model.AgentKind.CLAUDE in enabledAgents
         val agyEnabled = ai.antigem.domain.model.AgentKind.AGY in enabledAgents
         val core = buildString {
@@ -486,7 +486,7 @@ object RemoteServerManager {
             if (claudeEnabled && claudePath != null) append(" --claude-bin ").append(q(claudePath))
             if (ai.antigem.domain.model.AgentKind.OPENCODE in enabledAgents && openCodePath != null) append(" --opencode-bin ").append(q(openCodePath))
             if (ai.antigem.domain.model.AgentKind.CODEX in enabledAgents && codexPath != null) append(" --codex-bin ").append(q(codexPath))
-            append(ai.antigem.data.agent.AgentPreferences.bridgeFlags(context))
+            append(ai.antigem.data.agent.MobileAgent.BRIDGE_FLAGS)
         }
         val log = "$installDir/bridge.log"
         val pathExport = "export PATH=\"\$HOME/.local/bin:\$HOME/.gemini/bin:\$HOME/.antigravity/bin:/usr/local/bin:\$PATH\"; "
@@ -611,7 +611,7 @@ object RemoteServerManager {
                 // check everything first, so a Restart with a missing binary does not stop a working bridge
                 val home = serverHome(s)
                 val bin = ensureBridgeBinary(context, s, home)
-                val enabledAgents = ai.antigem.data.agent.AgentPreferences.enabledSync(context)
+                val enabledAgents = ai.antigem.data.agent.MobileAgent.enabled
                 val agyPath = agentPathOrNull(s, expandHome(effectiveAgyBin(prefs), home))
                 val claudePath = agentPathOrNull(s, expandHome(effectiveClaudeBin(prefs), home))
                 val openCodePath = agentPathOrNull(s, expandHome(effectiveOpenCodeBin(prefs), home))
