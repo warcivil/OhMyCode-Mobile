@@ -766,7 +766,7 @@ private fun LockScreen(onClose: () -> Unit) {
                         value = recovery,
                         onValueChange = { recovery = it.uppercase() },
                         label = { Text(L.privateSpace.lock.recoveryKey) },
-                        placeholder = { Text("XXXX-XXXX-XXXX-…") },
+                        placeholder = { Text(L.privatespace.screen.xxxxXxxxXxxx) },
                         textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,

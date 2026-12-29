@@ -176,12 +176,12 @@ object ShizukuShell {
         // the service counts, not the app: root managers like FolkPatch run their own Shizuku service without the
         // Shizuku app, so a missing app only matters when no service answers either
         return when {
-            s.appOff -> "The Shizuku app is frozen or turned off. Ask the user to turn it back on (unfreeze it) and start Shizuku, or to pick ADB or Root in AntiGem → Settings → ADB Connect."
-            !s.running && !s.installed -> "No Shizuku service found. Install Shizuku (${DOWNLOAD_URL}) and start it, or turn on the Shizuku service of the root manager (e.g. FolkPatch); then allow AntiGem in AntiGem → Settings → ADB Connect → Shizuku."
+            s.appOff -> "The Shizuku app is frozen or turned off. Ask the user to turn it back on (unfreeze it) and start Shizuku, or to pick ADB or Root in OhMyCode → Settings → ADB Connect."
+            !s.running && !s.installed -> "No Shizuku service found. Install Shizuku (${DOWNLOAD_URL}) and start it, or turn on the Shizuku service of the root manager (e.g. FolkPatch); then allow OhMyCode in OhMyCode → Settings → ADB Connect → Shizuku."
             !s.running -> "Shizuku is not running. Open the Shizuku app and start it (after every reboot unless the phone is rooted)."
             s.tooOld -> "This Shizuku is too old (before v11). Update Shizuku."
-            !s.granted && !s.installed -> "AntiGem has no Shizuku permission yet. Open AntiGem → Settings → ADB Connect → Shizuku and tap Allow AntiGem; if no dialog appears, allow AntiGem in the authorized apps list of the app that runs the Shizuku service (e.g. FolkPatch)."
-            !s.granted -> "AntiGem has no Shizuku permission yet. Open AntiGem → Settings → ADB Connect → Shizuku and tap Grant."
+            !s.granted && !s.installed -> "OhMyCode has no Shizuku permission yet. Open OhMyCode → Settings → ADB Connect → Shizuku and tap Allow OhMyCode; if no dialog appears, allow OhMyCode in the authorized apps list of the app that runs the Shizuku service (e.g. FolkPatch)."
+            !s.granted -> "OhMyCode has no Shizuku permission yet. Open OhMyCode → Settings → ADB Connect → Shizuku and tap Grant."
             else -> null
         }
     }
@@ -205,7 +205,7 @@ object ShizukuShell {
     private suspend fun helper(): IBinder = bindLock.withLock {
         notReadyMessage()?.let { throw IllegalStateException(it) }
         service?.takeIf { it.pingBinder() }?.let { return it }
-        bindUserService(serviceArgs(), "AntiGem's helper", { connection = it }, { service = it }, onTimeout = { stopHelper() })
+        bindUserService(serviceArgs(), "OhMyCode's helper", { connection = it }, { service = it }, onTimeout = { stopHelper() })
     }
 
     /**
@@ -424,7 +424,7 @@ object ShizukuShell {
             try {
                 bindUserService(
                     serviceArgs(),
-                    "AntiGem's helper",
+                    "OhMyCode's helper",
                     { connection = it },
                     { service = it },
                     timeoutMs,

@@ -64,7 +64,7 @@ object RunManager {
 
     // A build keeps the CPU awake while it runs (the Run screen also keeps the screen on while it is in front)
     private var appContext: Context? = null
-    private val wakeLock = ai.antigem.data.power.CpuLock("AntiGem:run")
+    private val wakeLock = ai.antigem.data.power.CpuLock("OhMyCode:run")
 
     init {
         scope.launch {

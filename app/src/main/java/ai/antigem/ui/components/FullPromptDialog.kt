@@ -73,9 +73,9 @@ fun FullPromptDialog(prompt: String, attachmentCount: Int = 0, onDismiss: () -> 
     }
     val hiddenBlocks = remember(prompt) { Regex("<antigem-expansion\\b").findAll(prompt).count() }
     val stats = buildString {
-        append("%,d characters · ~%,d tokens".format(prompt.length, (prompt.length + 3) / 4))
-        if (hiddenBlocks > 0) append(" · $hiddenBlocks hidden block${if (hiddenBlocks == 1) "" else "s"}")
-        if (prompt.contains("<attached-files>")) append(" · file list")
+        append(L.components.fullPrompt.stats("%,d".format(prompt.length), "%,d".format((prompt.length + 3) / 4)))
+        if (hiddenBlocks > 0) append(" · ").append(L.components.fullPrompt.hiddenBlocks(hiddenBlocks))
+        if (prompt.contains("<attached-files>")) append(" · ").append(L.components.fullPrompt.fileList)
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -88,14 +88,14 @@ fun FullPromptDialog(prompt: String, attachmentCount: Int = 0, onDismiss: () -> 
             Column(Modifier.padding(start = 18.dp, end = 10.dp, top = 12.dp, bottom = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Full prompt", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(L.components.fullPrompt.title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         Text(stats, fontSize = 12.sp, color = muted)
                     }
                     IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, contentDescription = L.common.close) }
                 }
                 Text(
-                    "Exactly what was sent to the agent, including the parts the chat hides." +
-                        if (attachmentCount > 0) " $attachmentCount attachment${if (attachmentCount == 1) " was" else "s were"} sent alongside (not shown)." else "",
+                    L.components.fullPrompt.description +
+                        if (attachmentCount > 0) " " + L.components.fullPrompt.attachments(attachmentCount) else "",
                     fontSize = 12.sp, lineHeight = 16.sp, color = muted,
                     modifier = Modifier.padding(top = 4.dp, end = 8.dp)
                 )
@@ -121,12 +121,14 @@ fun FullPromptDialog(prompt: String, attachmentCount: Int = 0, onDismiss: () -> 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = {
-                        if (SafeClipboard.copy(context, "Full prompt", prompt)) Toast.makeText(context, "Copied the full prompt", Toast.LENGTH_SHORT).show()
+                        if (SafeClipboard.copy(context, L.components.fullPrompt.title, prompt)) {
+                            Toast.makeText(context, L.components.fullPrompt.copied, Toast.LENGTH_SHORT).show()
+                        }
                     }) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text("Copy all", modifier = Modifier.padding(start = 6.dp))
+                        Text(L.components.selectText.copyAll, modifier = Modifier.padding(start = 6.dp))
                     }
-                    TextButton(onClick = onDismiss) { Text("Close") }
+                    TextButton(onClick = onDismiss) { Text(L.common.close) }
                 }
             }
         }

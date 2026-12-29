@@ -70,8 +70,6 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     PET_POWER({ L.pets.settings.power }, { L.pets.settings.powerSub }),
     /** One pet's page (which one: pet or pack ID). */
     PET_EDIT({ L.pets.settings.editTitle }, { L.pets.settings.editSubtitle }),
-    /** Settings → Pets → Pet Store: pets published on GitHub. */
-    PET_STORE({ L.pets.store.title }, { L.pets.store.subtitle }),
     HOME_SCREEN({ L.settings.dialog.homeScreen }, { L.settings.dialog.widgetsShortcutsToChatsAndPages }),
     FILE_PICKER({ L.settings.systemPages.filePicker }, { L.settings.dialog.antigemsAndUbuntusHomeFoldersIn }),
     STEM_BUNDLE({ L.settings.stemRendering.offlineBundle }, { L.settings.stemRendering.smilesdrawerFunctionPlotJsxgraphMatterJs }),
@@ -307,7 +305,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         CHANGELOG -> ABOUT_HELP
         LANGUAGE_TEXTS -> LANGUAGE
         PET_EDIT -> MY_PETS
-        MY_PETS, PET_STORE, PET_ADD, PET_BEHAVIOR, PET_OUTSIDE, PET_POWER -> PETS
+        MY_PETS, PET_ADD, PET_BEHAVIOR, PET_OUTSIDE, PET_POWER -> PETS
         DIAGNOSTICS, DEV_LOGS, DEV_RUNTIME -> DEVELOPER
         else -> if (jarvisPage != null) JARVIS else MAIN
     }

@@ -458,7 +458,7 @@ private fun ApiBodyTab(d: ApiDraft) {
                             if (p != t) d.bodyRaw = p
                         }
                     }) { Icon(Icons.Outlined.DataObject, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(L.netcap.ui.formatJson) }
-                    else OutlinedTextField(d.bodyContentType, { d.bodyContentType = it.trim() }, singleLine = true, label = { Text("Content-Type") },
+                    else OutlinedTextField(d.bodyContentType, { d.bodyContentType = it.trim() }, singleLine = true, label = { Text(L.common.contentType) },
                         placeholder = { Text("text/plain") }, modifier = Modifier.weight(1f).padding(horizontal = 6.dp))
                     Spacer(Modifier.weight(if (d.bodyMode == "json") 1f else 0.01f))
                     Hint(fmtSize(d.bodyRaw.length.toLong()))

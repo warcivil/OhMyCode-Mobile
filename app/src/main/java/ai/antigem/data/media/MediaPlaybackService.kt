@@ -24,8 +24,8 @@ import androidx.core.content.IntentCompat
  */
 class MediaPlaybackService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val wakeLock = ai.antigem.data.power.CpuLock("AntiGem:browser-media")
-    private val wifiLock = ai.antigem.data.power.WifiPerformanceLock("AntiGem:browser-media-wifi")
+    private val wakeLock = ai.antigem.data.power.CpuLock("OhMyCode:browser-media")
+    private val wifiLock = ai.antigem.data.power.WifiPerformanceLock("OhMyCode:browser-media-wifi")
     private val expireWifi = Runnable { wifiLock.set(this, false) }
     private var isForeground = false
     private var pendingWakeRelease: Runnable? = null
@@ -206,7 +206,7 @@ class MediaPlaybackService : Service() {
                 }
                 return
             }
-            ai.antigem.data.power.CpuLock("AntiGem:browser-media-pulse").acquire(context, durationMs)
+            ai.antigem.data.power.CpuLock("OhMyCode:browser-media-pulse").acquire(context, durationMs)
         }
 
         fun stop(context: Context) {

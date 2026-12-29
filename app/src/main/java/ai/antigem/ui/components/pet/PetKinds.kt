@@ -8,10 +8,10 @@ import org.json.JSONObject
  * [restAfterS] / [sleepAfterS] 0 = never; [moveFps] 0 = every screen frame; [activity] 0 off … 3 often.
  * [outside]: also over the home screen and other apps (PetFloating), [outsideWhen] [OUTSIDE_ALWAYS] or [OUTSIDE_WORKING].
  * [outsideDoubleTap]: what a double-tap on it does there: [TAP_NOTHING] (it spins), [TAP_FLOAT] / [TAP_APP] (the chat
- * that needs the user, in the floating window / in AntiGem).
+ * that needs the user, in the floating window / in OhMyCode).
  */
 data class PetSettings(
-    val kind: PetKind = PetKind.GEMMY,
+    val kind: PetKind = PetKind.LAMBIE,
     val size: Float = 1f,
     val opacity: Float = 1f,
     val activity: Int = 2,
@@ -93,7 +93,7 @@ data class PetSettings(
         put("outsideWhen", outsideWhen)
         put("outsideTap", outsideDoubleTap)
         put("looks", JSONObject().apply {
-            looks.forEach { (k, l) -> put(k.id, JSONObject().put("p", l.palette).put("o", l.option).put("n", l.nickname)) }
+            looks.forEach { (k, l) -> put(k.id, JSONObject().put("p", l.palette).put("n", l.nickname)) }
         })
         put("pack", packId)
         put("workAnim", workAnim)
@@ -112,10 +112,10 @@ data class PetSettings(
         val SLEEP_AFTER = listOf(30, 50, 120, 300, 0)
         val IDLE_FPS = listOf(15, 20, 30, 60)
         val MOVE_FPS = listOf(30, 60, 0)
-        /** Outside AntiGem: always, or only while an agent works. */
+        /** Outside OhMyCode: always, or only while an agent works. */
         const val OUTSIDE_ALWAYS = 0
         const val OUTSIDE_WORKING = 1
-        /** Double-tap over other apps: nothing new (it spins), the chat in the floating window, or in AntiGem. */
+        /** Double-tap over other apps: nothing new (it spins), the chat in the floating window, or in OhMyCode. */
         const val TAP_NOTHING = 0
         const val TAP_FLOAT = 1
         const val TAP_APP = 2
@@ -131,7 +131,6 @@ data class PetSettings(
                         val l = lo.optJSONObject(id) ?: return@forEach
                         looks[k] = PetLook(
                             palette = l.optInt("p", 0).coerceIn(0, 3),
-                            option = l.optInt("o", -1),
                             nickname = l.optString("n", "").take(24)
                         )
                     }
@@ -163,7 +162,7 @@ data class PetSettings(
                 val packId = o.optString("pack", "")
                 val kind0 = PetKind.of(o.optString("kind"))
                 PetSettings(
-                    kind = if (kind0 == PetKind.PACK && packId.isEmpty()) PetKind.GEMMY else kind0,
+                    kind = if (kind0 == PetKind.PACK && packId.isEmpty()) PetKind.LAMBIE else kind0,
                     size = o.optDouble("size", 1.0).toFloat().coerceIn(SIZES.start, SIZES.endInclusive),
                     opacity = o.optDouble("opacity", 1.0).toFloat().coerceIn(OPACITIES.start, OPACITIES.endInclusive),
                     activity = o.optInt("activity", 2).coerceIn(0, 3),
@@ -193,14 +192,14 @@ data class PetSettings(
 
 /**
  * The art for the pet in [s]: a picture pet from its pack, or a code-drawn one. A pack that is missing (deleted) or
- * still being prepared shows Gemmy meanwhile. [live]: the pet on screen (not a Settings preview): it may ask for the
+ * still being prepared shows Lambie meanwhile. [live]: the pet on screen (not a Settings preview): it may ask for the
  * pack to be prepared again at the size it is shown.
  */
 internal fun createArtFor(s: PetSettings, d: Float, live: Boolean = true): PetArt {
     if (s.kind == PetKind.PACK) {
         val lp = ai.antigem.ui.components.pet.pack.PetPacks.load(s.packId)
         if (lp != null) return ai.antigem.ui.components.pet.pack.SpritePetArt(d, lp, s.packLook(), s.workAnim, live)
-        return createPetArt(PetKind.GEMMY, PetLook(), d)
+        return createPetArt(PetKind.LAMBIE, PetLook(), d)
     }
     return createPetArt(s.kind, s.look(), d)
 }
@@ -209,9 +208,9 @@ internal fun createArtFor(s: PetSettings, d: Float, live: Boolean = true): PetAr
 internal fun createPackArt(packId: String, look: ai.antigem.ui.components.pet.pack.PackLook, workAnim: Int, d: Float): PetArt? =
     ai.antigem.ui.components.pet.pack.PetPacks.load(packId)?.let { ai.antigem.ui.components.pet.pack.SpritePetArt(d, it, look, workAnim, live = false) }
 
-/** What the pet in [s] says (a picture pet: its pack's lines, AntiGem's own where it has none). */
+/** What the pet in [s] says (a picture pet: its pack's lines, OhMyCode's own where it has none). */
 internal fun linesFor(s: PetSettings): PetLines = if (s.kind == PetKind.PACK) packLines(s.packId, s.displayName())
-else PetLines(s.kind, s.look().name(s.kind), axe = s.look().option(s.kind) == 0)
+else PetLines(s.kind, s.look().name(s.kind))
 
 internal fun packLines(packId: String, name: String): PetLines {
     val m = ai.antigem.ui.components.pet.pack.PetPacks.load(packId)?.manifest
@@ -227,5 +226,5 @@ internal fun menuLabelsFor(s: PetSettings): PetMenuLabels {
         val ext = ai.antigem.ui.components.pet.pack.PetPacks.load(s.packId)?.manifest?.ext
         return PetMenuLabels(ext?.specialEmoji ?: PetKind.PACK.specialEmoji, ext?.specialName?.ifEmpty { null } ?: L.pets.packs.special, ext?.treat ?: PetKind.PACK.treatEmoji)
     }
-    return PetMenuLabels(s.kind.specialEmoji, s.kind.specialLabel(s.look()), s.kind.treatEmoji)
+    return PetMenuLabels(s.kind.specialEmoji, s.kind.specialLabel, s.kind.treatEmoji)
 }

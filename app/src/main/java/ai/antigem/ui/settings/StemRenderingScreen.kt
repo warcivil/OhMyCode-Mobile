@@ -123,7 +123,7 @@ private fun DiagramSample(format: RenderComponent, enabled: Boolean) {
     val ink = MaterialTheme.colorScheme.primary
     Text(format.syntax(), fontFamily = FontFamily.Monospace)
     if (!enabled) return
-    if (format == RenderComponent.CHEM) Text("2H₂ + O₂ → 2H₂O", style = MaterialTheme.typography.titleLarge)
+    if (format == RenderComponent.CHEM) Text(L.settings.stemRendering.n2hO2hO, style = MaterialTheme.typography.titleLarge)
     else Canvas(Modifier.fillMaxWidth().height(68.dp)) {
         val u = minOf(size.width / 5, size.height / 2.6f)
         fun p(x: Float, y: Float) = center + Offset(x*u,y*u)

@@ -572,7 +572,7 @@ private fun HeadersTab(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Request Headers (${entry.requestHeaders.size})", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(L.components.networkInspector.requestHeaderCount(entry.requestHeaders.size), fontWeight = FontWeight.Bold, fontSize = 13.sp)
         if (entry.requestHeaders.isEmpty()) {
             Text(L.components.networkInspector.noRequestHeadersRecorded, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
@@ -583,7 +583,7 @@ private fun HeadersTab(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text("Response Headers (${entry.responseHeaders.size})", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(L.components.networkInspector.responseHeaderCount(entry.responseHeaders.size), fontWeight = FontWeight.Bold, fontSize = 13.sp)
         if (entry.responseHeaders.isEmpty()) {
             Text(L.components.networkInspector.noResponseHeadersRecorded, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {

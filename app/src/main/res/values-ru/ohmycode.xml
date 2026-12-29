@@ -77,4 +77,6 @@
     <string name="omc_missing_node">Не найден Node.js. Выполните в локальном терминале pkg install nodejs-lts npm и перезапустите сервер.</string>
     <string name="omc_checks">Замеров %1$s</string>
     <string name="omc_inspect">Тарифы и маршруты для %1$s</string>
+    <string name="omc_space_manager">Хранилище OhMyCode</string>
+    <string name="omc_lambie_assistant">Lambie Ассистент</string>
 </resources>

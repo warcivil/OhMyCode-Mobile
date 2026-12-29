@@ -140,7 +140,7 @@ internal fun LamaModelPanel(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(m.displayName, modifier = Modifier.weight(1f, fill = false), fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    if (primary != null) Text("Route-" + primary.drop(1), fontSize = 11.sp,
+                                    if (primary != null) Text(L.opencode.model.routeValue(primary.drop(1)), fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     if (isOn) Icon(Icons.Outlined.Check, null, tint = OpenCodeAccent, modifier = Modifier.size(16.dp))
                                 }

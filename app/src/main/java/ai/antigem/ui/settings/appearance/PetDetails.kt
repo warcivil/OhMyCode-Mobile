@@ -92,7 +92,7 @@ private fun PetStage(s: PetSettings, kind: PetKind, name: String, info: PackInfo
                 Action(L.common.name) { sayName() }
                 if (info == null) {
                     Action(L.pets.settings.tryTap) { tap() }
-                    Action(kind.specialLabel(look)) { special() }
+                    Action(kind.specialLabel) { special() }
                     Action(L.pets.settings.trySpin) { spin() }
                 } else {
                     Action(L.pets.packs.tapLeft) { tapSide(-1) }
@@ -179,12 +179,6 @@ internal fun PetEditScreen(kind: PetKind, s: PetSettings, update: PetUpdate) {
                     PetPreview(kind, look.copy(palette = i), zoom = .62f, interactive = false, showBubble = false, haptics = false, live = false)
                 }
             }
-            kind.optionLabel?.let { label ->
-                SettingsRule()
-                SettingsChoice(label, look.option(kind), kind.optionValues.mapIndexed { i, v -> i to v }) { i ->
-                    update { it.withLook(kind, it.look(kind).copy(option = i)) }
-                }
-            }
             SettingsRule()
             ResetPetLook {
                 nick = ""
@@ -210,7 +204,7 @@ private fun ResetPetLook(reset: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PackEditScreen(packId: String, s: PetSettings, update: PetUpdate, onGone: () -> Unit, store: () -> Unit) {
+internal fun PackEditScreen(packId: String, s: PetSettings, update: PetUpdate, onGone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val packs by PetPacks.packs.collectAsState()
@@ -336,7 +330,6 @@ internal fun PackEditScreen(packId: String, s: PetSettings, update: PetUpdate, o
                 Spacer(Modifier.height(6.dp))
                 Text(L.pets.packs.statsLine(info.animations, info.frames, "%.1f".format(info.bakedBytes / 1048576.0)), fontSize = 12.5.sp, color = muted)
                 Text(L.pets.packs.statsLine2(info.cells, if (info.pixelArt) L.pets.packs.pixelArt else L.pets.packs.smoothArt), fontSize = 12.5.sp, color = muted)
-                if (info.storeSource.isNotBlank()) Text(info.storeSource, style = MaterialTheme.typography.bodySmall)
                 if (info.source.startsWith("https://")) {
                     TextButton(onClick = {
                         runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(info.source)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -361,7 +354,6 @@ internal fun PackEditScreen(packId: String, s: PetSettings, update: PetUpdate, o
                 TextButton({ confirmDelete = true }, Modifier.fillMaxWidth()) { Text(L.pets.packs.delete, color = MaterialTheme.colorScheme.error) }
             }
         }
-        SettingsRowGroup(listOf(SettingsRowItem(ai.antigem.ui.settings.home.SettingsHomeIcons.Store, ai.antigem.ui.settings.home.homeAccents()[3], L.pets.store.title, onClick = store)))
     }
     if (confirmDelete && LocalSettingsPresented.current) SettingsRemoval(L.pets.packs.deleteConfirm(name), L.pets.packs.deleteSub,
         cancel = { confirmDelete = false }) {

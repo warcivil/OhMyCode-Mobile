@@ -186,7 +186,7 @@ object AndroidDevManager {
     @Volatile private var job: Job? = null
     @Volatile private var runInstall: ChrootInstall? = null
     @Volatile private var stopJob: Job? = null
-    private val wakeLock = ai.antigem.data.power.CpuLock("AntiGem:android-dev-setup")
+    private val wakeLock = ai.antigem.data.power.CpuLock("OhMyCode:android-dev-setup")
 
     private val http by lazy {
         OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
@@ -761,7 +761,7 @@ object AndroidDevManager {
     }
 
     private suspend fun httpGet(url: String): String = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("User-Agent", "AntiGem/${BuildConfig.VERSION_NAME}").build()
+        val request = Request.Builder().url(url).header("User-Agent", "OhMyCode/${BuildConfig.VERSION_NAME}").build()
         http.newCall(request).execute().use { response ->
             if (response.code == 404) throw IllegalStateException(L.androiddev.manager.notFoundUrlIsTheRepository(url))
             if (!response.isSuccessful) throw IllegalStateException(L.androiddev.manager.downloadFailedHttpCodeUrl(response.code, url))

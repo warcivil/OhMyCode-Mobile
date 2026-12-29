@@ -32,11 +32,11 @@ import kotlin.math.roundToInt
  */
 object PetMcp {
 
-    const val INSTRUCTIONS = "Controls AntiGem's floating pet and makes picture pets (pet packs). Call pet_format once before making a pet: it " +
+    const val INSTRUCTIONS = "Controls OhMyCode's floating pet and makes picture pets (pet packs). Call pet_format once before making a pet: it " +
         "explains the states, reactions, moves and the ways to give pictures. pet_create builds a pack from pixel-art text grids, SVG, " +
         "PNG frames, a sprite sheet, a GIF or an APNG; read its coverage and warnings, look at the picture it returns (or pet_preview), fix " +
         "with pet_update, and show states live with pet_play. pet_import takes dsh-Go pet zips and Codex pets. Paths are absolute paths on this " +
-        "phone (AntiGem's home folder is readable), https links or data: URIs. Ask the user before pet_delete."
+        "phone (OhMyCode's home folder is readable), https links or data: URIs. Ask the user before pet_delete."
 
     private fun prop(type: String, description: String, enum: List<String>? = null) = JSONObject().apply {
         put("type", type); put("description", description)
@@ -79,7 +79,7 @@ object PetMcp {
         "hitBoxes" to prop("object", "body boxes for touches (art px): {default, wide, sleeping, byAnim: {anim: box}}"),
         "contentBox" to prop("object", "the idle body box {x,y,w,h} in art px (default: measured from the idle picture)"),
         "anchor" to prop("object", "{x, baseline}: body centre and feet line (default: measured)"),
-        "antigem" to prop("object", "AntiGem extras: moves {dance, special, eat, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry → anim}, " +
+        "antigem" to prop("object", "OhMyCode extras: moves {dance, special, eat, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry → anim}, " +
             "lines {hello, tap, work, done, waiting ({chat}), error, wake, grab, dance, eat, special, nap, bye, name → [texts]}, motion {bob, breathe, squash, tilt, spin, shadow, size}, " +
             "events {anim: [{frame, fx: hearts|sparkles|z, count, haptic: light|strong, say}]}, looks [{name, hue, sat, bright, contrast}], " +
             "emoji, tag, about, treat (emoji), special {name, emoji, anim, line}"),
@@ -88,7 +88,7 @@ object PetMcp {
     )
 
     fun tools(): JSONArray = JSONArray().apply {
-        put(tool("pet_format", "How picture pets work: the pack format, states, reactions, AntiGem's moves, the ways to give pictures, sizes and tips. Read it once before pet_create."))
+        put(tool("pet_format", "How picture pets work: the pack format, states, reactions, OhMyCode's moves, the ways to give pictures, sizes and tips. Read it once before pet_create."))
         put(tool("pet_list", "The pets: the drawn ones and every picture pet pack (with memory, states it has, warnings), and which one is in use."))
         put(tool("pet_get", "One pack: its pack.json, what each state shows (own animation or which one it borrows), memory and warnings.", listOf("id"), idProp))
         put(tool("pet_create", "Make a picture pet from frames (pixel text, SVG, PNG, sheet, GIF, APNG). Checks it, prepares it for the phone, returns coverage, warnings and a picture of every animation.",
@@ -101,7 +101,7 @@ object PetMcp {
         put(tool("pet_play", "Shows something on the pet on screen for a while: a state (thinking, working, juggling, sweeping, notification, attention, error, sleeping, waking), " +
             "a reaction (tapLeft, tapRight, tickle, annoyed, drag), a move (dance, special, eat, wave...), or an animation by name.", listOf("what"),
             "what" to prop("string", "What to show"), "seconds" to prop("number", "How long (default 5)")))
-        put(tool("pet_apply", "Use a pet: a pack id, or a drawn pet (gemmy, kitsu, frost, beep, mochi, cinder, mist, lotl). Turns the pet on.", listOf("id"), idProp))
+        put(tool("pet_apply", "Use a pet: a pack id, or the built-in pet (lambie). Turns the pet on.", listOf("id"), idProp))
         put(tool("pet_settings", "Read or change pet settings. Give only what changes. Picture pet look options apply to the pack in use (or pack).", emptyList(),
             "pack" to prop("string", "The pack whose look to change (default: the one in use)"),
             "size" to prop("number", "Pet size 0.6–1.6"), "opacity" to prop("number", "0.35–1"),
@@ -114,15 +114,8 @@ object PetMcp {
         put(tool("pet_import", "Import a pet zip: a dsh-Go pack (pack.json + sheets) or a Codex pet (pet.json + spritesheet).", listOf("src"),
             "src" to prop("string", "Absolute path on this phone, https link, or data: URI of the zip"), "apply" to prop("boolean", "Use it now (default false)")))
         put(tool("pet_export", "Save a pack as a zip (works here and in dsh-Go).", listOf("id"), idProp,
-            "path" to prop("string", "Where to save (default: ~/pets/<id>.zip in AntiGem's home folder)")))
+            "path" to prop("string", "Where to save (default: ~/pets/<id>.zip in OhMyCode's home folder)")))
         put(tool("pet_delete", "Delete a pack. Ask the user first.", listOf("id"), idProp))
-        put(tool("pet_store_list", "The Pet Store: pets published on GitHub (AntiGem Pets and any repositories the user added), with whether each is installed or has an update.",
-            emptyList(), "refresh" to prop("boolean", "Fetch the lists again (default true)"), "source" to prop("string", "Only this source (its key from the list)")))
-        put(tool("pet_store_install", "Get (or update) a pet from the Pet Store; then pet_apply to use it.", listOf("id"),
-            "id" to prop("string", "The pet's id in the store"), "source" to prop("string", "Its source key when several sources have that id"),
-            "apply" to prop("boolean", "Use it right away (default false)")))
-        put(tool("pet_store_add_source", "Add a GitHub repository (or an index.json link) as a Pet Store source. Ask the user first.", listOf("link"),
-            "link" to prop("string", "e.g. https://github.com/user/repo or user/repo")))
     }
 
     private fun text(message: String) = JSONObject().put("content", JSONArray().put(JSONObject().put("type", "text").put("text", message)))
@@ -152,7 +145,7 @@ object PetMcp {
                 val what = args.optString("what").trim()
                 if (what.isEmpty()) return error("what to show?")
                 PackRemote.play(what, (args.optDouble("seconds", 5.0) * 1000).toLong())
-                json(JSONObject().put("ok", true).put("shown_on", if (PackRemote.hasListeners) "the pet on screen" else "nothing: no pet is on screen now (open AntiGem or turn on Show over other apps)"))
+                json(JSONObject().put("ok", true).put("shown_on", if (PackRemote.hasListeners) "the pet on screen" else "nothing: no pet is on screen now (open OhMyCode or turn on Show over other apps)"))
             }
             "pet_apply" -> apply(context, args.optString("id"))
             "pet_settings" -> settings(context, args)
@@ -177,53 +170,11 @@ object PetMcp {
                 }
                 json(JSONObject().put("saved", f.path).put("bytes", f.length()))
             }
-            "pet_store_list" -> {
-                PetStore.init(context)
-                if (args.optBoolean("refresh", true)) PetStore.refresh()
-                val packs = PetPacks.packs.value
-                val only = args.optString("source")
-                json(JSONObject().apply {
-                    put("sources", JSONArray().apply {
-                        PetStore.sources.value.forEach { s ->
-                            val c = PetStore.catalogs.value[s.key]
-                            put(JSONObject().put("key", s.key).put("name", s.name).put("link", s.page).put("pets", c?.entries?.size ?: 0)
-                                .apply { c?.error?.let { put("error", it) } })
-                        }
-                    })
-                    put("pets", JSONArray().apply {
-                        PetStore.all(PetStore.catalogs.value, PetStore.sources.value.filter { only.isEmpty() || it.key == only }).forEach { e ->
-                            put(JSONObject().put("id", e.id).put("name", e.name).put("version", e.version).put("description", e.description)
-                                .put("authors", JSONArray(e.authors)).put("license", e.license).put("tags", JSONArray(e.tags))
-                                .put("size_kb", e.size / 1024).put("source", e.source.key)
-                                .put("state", PetStore.stateOf(e, packs).name.lowercase().let { if (it == "get") "not installed" else if (it == "other") "another pet with this id is installed" else it }))
-                        }
-                    })
-                })
-            }
-            "pet_store_install" -> {
-                PetStore.init(context)
-                val id = args.optString("id")
-                val src = args.optString("source")
-                var all = PetStore.all(PetStore.catalogs.value, PetStore.sources.value)
-                if (all.none { it.id == id }) {
-                    PetStore.refresh()
-                    all = PetStore.all(PetStore.catalogs.value, PetStore.sources.value)
-                }
-                val e = all.firstOrNull { it.id == id && (src.isEmpty() || it.source.key == src) } ?: return error("no pet \"$id\" in the store (see pet_store_list)")
-                val r = PetStore.install(e).getOrElse { return error(it.message ?: it.javaClass.simpleName) }
-                if (args.optBoolean("apply", false)) apply(context, r.info.id)
-                json(report(r.info.id).put("version", e.version).put("replaced", r.replaced))
-            }
-            "pet_store_add_source" -> {
-                PetStore.init(context)
-                val s = PetStore.addSource(args.optString("link")).getOrElse { return error(it.message ?: "could not add it") }
-                json(JSONObject().put("added", s.key).put("pets", PetStore.catalogs.value[s.key]?.entries?.size ?: 0))
-            }
             "pet_delete" -> {
                 val id = args.optString("id")
                 if (!PetPacks.delete(id)) return error("no pack \"$id\"")
                 val prefs = AuthPreferences(context)
-                prefs.updatePetSettingsJson { old -> PetSettings.fromJson(old).let { if (it.kind == PetKind.PACK && it.packId == id) it.copy(kind = PetKind.GEMMY) else it }.toJson() }
+                prefs.updatePetSettingsJson { old -> PetSettings.fromJson(old).let { if (it.kind == PetKind.PACK && it.packId == id) it.copy(kind = PetKind.LAMBIE) else it }.toJson() }
                 json(JSONObject().put("deleted", id))
             }
             else -> error("unknown tool $name")
@@ -409,9 +360,9 @@ object PetMcp {
         bos.toByteArray()
     }
 
-    private const val FORMAT = """# AntiGem picture pets (pet packs)
+    private const val FORMAT = """# OhMyCode picture pets (pet packs)
 
-A picture pet is a normal pet pack: pack.json + sprite sheets, the same schema-1 format as dsh-Go (so packs work in both apps), plus an optional "antigem" block. AntiGem keeps its own brain for every pet (drag, fling, tap, double-tap, long-press menu, waiting badge, the chat glance, sleep), so a pack only says which picture shows when.
+A picture pet is a normal pet pack: pack.json + sprite sheets, the same schema-1 format as dsh-Go (so packs work in both apps), plus an optional "antigem" block. OhMyCode keeps its own brain for every pet (drag, fling, tap, double-tap, long-press menu, waiting badge, the chat glance, sleep), so a pack only says which picture shows when.
 
 ## Make one: pet_create
 Give "animations": name → frames. Ways to give frames (each animation picks one):
@@ -429,10 +380,10 @@ Priority: error > notification > sweeping > attention > juggling > working > thi
 "bonus": {"thinking": {"anims": ["think-in"], "chance": 1}} plays an intro clip when a state starts.
 "tiers": {"working": [{"min": 3, "anim": "building"}, {"min": 1, "anim": "typing"}]}.
 
-## Reactions (touch) and AntiGem moves
+## Reactions (touch) and OhMyCode moves
 tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), annoyed (5 quick taps), drag (while held). antigem.moves: dance (menu Dance), special (the signature move; antigem.special {name, emoji, anim, line}), eat (Treat; antigem.treat = emoji), wave, hop, spin, yawn, look (idle tricks), love/happy/surprised/dizzy/angry (moods).
 
-## AntiGem extras ("antigem" block)
+## OhMyCode extras ("antigem" block)
 - lines: {"hello": ["Hop hop!"], "tap": [...], "work": [...], "done": [...], "waiting": ["{chat} needs you!"], "error": [...], "wake": [...], "name": ["I'm Bun 🐰"]}
 - motion: {"bob": 1, "breathe": 1, "squash": 1, "tilt": 1, "spin": true, "shadow": 1, "size": 1}. Default: a pet with one idle picture gets all of these; an animated pack only light squash/tilt and no shadow (draw your own shadow, or set shadow).
 - events: {"happy": [{"frame": 2, "fx": "hearts", "count": 4, "haptic": "light", "say": "Yay"}]} - things that happen when an animation reaches a frame.
@@ -441,9 +392,6 @@ tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), an
 
 ## Sizes and the phone
 The idle body (contentBox, measured from the first idle picture) is drawn about 53 dp tall at size 1. Art size is up to you: 24-64 px pixel art, or bigger smooth art with scale. Pixel art is drawn with whole pixels. Keep frame counts sensible: the phone wakes only when the picture changes, so 6-12 fps loops cost less than 20+ fps. Identical frames are stored once, so holding a pose by repeating a frame is free.
-
-## The Pet Store
-pet_store_list shows pets published on GitHub (the AntiGem Pets repository and any the user added); pet_store_install gets one. To publish a pet, the user adds it to a pet repository (see https://github.com/antigem/antigem_pets): pet_export gives the zip.
 
 ## Check it
 pet_create returns what every state shows, warnings and a picture of the frames. Fix with pet_update (give only what changes, e.g. one animation). pet_play shows a state on the pet on screen. pet_export makes a zip to share (works in dsh-Go too).

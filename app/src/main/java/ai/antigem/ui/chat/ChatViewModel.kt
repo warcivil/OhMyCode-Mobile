@@ -841,7 +841,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             prepareContextSend(destination, content, attachments, delivery, prepare = {
                 AntiGemGuide.prepare(getApplication(), question, cloud)
             }) { guide ->
-                val typed = PromptExpansion.withGuide(content, "Active AntiGem agent: ${destination.agent.label()}.\n$guide")
+                val typed = PromptExpansion.withGuide(content, "Active OhMyCode agent: ${destination.agent.label()}.\n$guide")
                 withSendAttachments(attachments, delivery) {
                     sendExpanded(content, typed, attachments, delivery, destination, outgoing)
                 }

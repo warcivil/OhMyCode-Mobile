@@ -100,7 +100,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
                     startInBackground(context, intent)
                 }
             } catch (e: RuntimeException) {
-                Log.w(TAG, "Could not start the foreground service from an AntiGem screen", e)
+                Log.w(TAG, "Could not start the foreground service from an OhMyCode screen", e)
             }
         }
 
@@ -342,7 +342,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         val priority = if (wakeLockHeld) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("AntiGem")
+            .setContentTitle("OhMyCode")
             .setContentText(notificationText)
             .setSmallIcon(R.drawable.ic_notif_antigem)
             .setContentIntent(pendingIntent)
@@ -394,7 +394,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
             // An Exit from the notification can happen while an AntiGem activity is on screen.
             getSystemService(ActivityManager::class.java)?.appTasks?.forEach { it.finishAndRemoveTask() }
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Could not finish AntiGem tasks during Exit", e)
+            Log.w(TAG, "Could not finish OhMyCode tasks during Exit", e)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)

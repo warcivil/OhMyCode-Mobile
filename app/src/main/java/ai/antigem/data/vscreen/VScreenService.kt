@@ -66,7 +66,7 @@ class VScreenService() : Binder() {
             synchronized(lock) { if (ownerUid == -1) ownerUid = caller }
         }
         if (caller != ownerUid) {
-            reply?.writeException(SecurityException("not AntiGem's caller"))
+            reply?.writeException(SecurityException("not OhMyCode's caller"))
             return true
         }
         try {
@@ -74,7 +74,7 @@ class VScreenService() : Binder() {
                 TRANSACTION_INIT -> {
                     val token = data.readStrongBinder()
                     // AntiGem gone: no orphan screen keeps apps running
-                    runCatching { token?.linkToDeath({ Log.i(TAG, "AntiGem died: closing"); runCatching { onMain { release() } }; exitProcess(0) }, 0) }
+                    runCatching { token?.linkToDeath({ Log.i(TAG, "OhMyCode died: closing"); runCatching { onMain { release() } }; exitProcess(0) }, 0) }
                     initialized = true
                     reply?.writeNoException()
                     reply?.writeInt(android.os.Process.myUid())
@@ -239,7 +239,7 @@ class VScreenService() : Binder() {
 
     companion object {
         private const val TAG = "VScreenHelper"
-        const val NAME = "AntiGem virtual screen"
+        const val NAME = "OhMyCode virtual screen"
         const val DESCRIPTOR = "ai.antigem.data.vscreen.VScreenService"
         /** Display.FLAG_TRUSTED (hidden), as the display reports it. */
         private const val FLAG_DISPLAY_TRUSTED = 1 shl 7

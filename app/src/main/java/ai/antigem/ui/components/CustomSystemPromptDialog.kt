@@ -169,7 +169,7 @@ Available slash commands: /goal, /schedule, /browser, /plan, /grill-me, /teamwor
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Chat System Prompt",
+                            text = L.components.customSystemPrompt.title,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -179,7 +179,9 @@ Available slash commands: /goal, /schedule, /browser, /plan, /grill-me, /teamwor
                     if (selectedTab == 0) {
                         IconButton(
                             onClick = {
-                                if (SafeClipboard.copy(context, "Antigravity System Prompt", defaultSystemPrompt)) Toast.makeText(context, "System prompt copied to clipboard", Toast.LENGTH_SHORT).show()
+                                if (SafeClipboard.copy(context, L.components.customSystemPrompt.title, defaultSystemPrompt)) {
+                                    Toast.makeText(context, L.components.customSystemPrompt.copied, Toast.LENGTH_SHORT).show()
+                                }
                             },
                             modifier = Modifier.a11yMinTouchTarget(LocalTalkBackOn.current).size(32.dp)
                         ) {
@@ -298,7 +300,7 @@ Available slash commands: /goal, /schedule, /browser, /plan, /grill-me, /teamwor
                                 tint = MaterialTheme.colorScheme.error
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Reset", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.error)
+                            Text(L.components.customSystemPrompt.reset, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.error)
                         }
                     } else {
                         Spacer(modifier = Modifier.width(8.dp))
@@ -306,7 +308,7 @@ Available slash commands: /goal, /schedule, /browser, /plan, /grill-me, /teamwor
 
                     Row {
                         TextButton(onClick = onDismiss) {
-                            Text("Close", fontSize = 13.sp)
+                            Text(L.common.close, fontSize = 13.sp)
                         }
                         if (selectedTab == 1) {
                             Spacer(modifier = Modifier.width(6.dp))
@@ -318,7 +320,7 @@ Available slash commands: /goal, /schedule, /browser, /plan, /grill-me, /teamwor
                                 colors = ButtonDefaults.buttonColors(containerColor = ClaudeTerracotta),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text("Save Prompt", fontSize = 13.sp, color = Color.White)
+                                Text(L.components.customSystemPrompt.savePrompt, fontSize = 13.sp, color = Color.White)
                             }
                         }
                     }

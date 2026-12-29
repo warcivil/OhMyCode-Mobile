@@ -29,8 +29,7 @@ internal fun PetCollection(s: PetSettings, update: PetUpdate, edit: (String) -> 
     val listed = PetPacks.listed.homeValue()
     SettingsList {
         item("links") {
-            ai.antigem.ui.settings.home.DirectoryLinks(SettingsSection.PET_ADD to ai.antigem.ui.settings.home.SettingsHomeIcons.Add,
-                SettingsSection.PET_STORE to ai.antigem.ui.settings.home.SettingsHomeIcons.Store, open = open)
+            ai.antigem.ui.settings.home.DirectoryLinks(SettingsSection.PET_ADD to ai.antigem.ui.settings.home.SettingsHomeIcons.Add, open = open)
             Spacer(Modifier.height(SettingsGap))
         }
         itemsIndexed(builtIn, key = { _, kind -> kind.id }) { index, kind ->

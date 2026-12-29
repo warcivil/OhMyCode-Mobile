@@ -227,7 +227,7 @@ private fun MockDialog(onDismiss: () -> Unit, onSend: (JSONObject) -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(status, { status = it.filter(Char::isDigit).take(3) }, label = { Text(L.netcap.ui.status) }, singleLine = true)
-                OutlinedTextField(type, { type = it }, label = { Text("Content-Type") }, singleLine = true)
+                OutlinedTextField(type, { type = it }, label = { Text(L.common.contentType) }, singleLine = true)
                 OutlinedTextField(body, { body = it }, label = { Text(L.netcap.ui.body) }, minLines = 4, maxLines = 10, textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Mono, fontSize = 13.sp))
             }
         },

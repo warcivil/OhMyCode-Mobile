@@ -10,7 +10,7 @@ import ai.antigem.i18n.LanguageRepo
 import ai.antigem.theme.AppColors
 import ai.antigem.theme.isAppInDarkTheme
 import ai.antigem.ui.components.AppPermissionsCard
-import ai.antigem.ui.components.GemmyPreview
+import ai.antigem.ui.components.LambiePreview
 import ai.antigem.ui.components.chatGlass
 import ai.antigem.ui.components.rememberAppPermissionsState
 import androidx.compose.animation.AnimatedVisibility
@@ -41,13 +41,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -84,7 +82,7 @@ import kotlinx.coroutines.withContext
 // ------------------------------------------------------------------ welcome
 
 /**
- * The first page: what AntiGem is, the language button (top corner; opens [onOpenLanguage]), a suggestion to use the
+ * The first page: what OhMyCode is, the language button (top corner; opens [onOpenLanguage]), a suggestion to use the
  * phone's own language when the community has translated the app into it, and a newer app version when there is one.
  */
 @Composable
@@ -252,13 +250,13 @@ internal fun LookStep(
         Spacer(Modifier.height(18.dp))
         SetupCard(Modifier.staggerIn(3)) {
             SetupSwitchRow(
-                title = L.onboarding.gemmyIntro.showGemmy,
-                subtitle = if (gemmy) L.onboarding.gemmyIntro.itWillFloatOnYourScreens else L.onboarding.gemmyIntro.itStaysHidden,
+                title = L.onboarding.lambieIntro.showLambie,
+                subtitle = if (gemmy) L.onboarding.lambieIntro.itWillFloatOnYourScreens else L.onboarding.lambieIntro.itStaysHidden,
                 checked = gemmy,
                 onChange = onGemmy,
                 leading = {
                     Box(Modifier.size(56.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-                        GemmyPreview(zoom = 0.85f, modifier = Modifier.alpha(if (gemmy) 1f else 0.4f))
+                        LambiePreview(zoom = 0.85f, modifier = Modifier.alpha(if (gemmy) 1f else 0.4f))
                     }
                 }
             )
@@ -304,24 +302,6 @@ internal fun LookStep(
     }
 }
 
-// ------------------------------------------------------------------ safety (already done)
-
-/** Step 4 when the check was already answered (Back from the last page, or the setup opened again): its result. */
-@Composable
-internal fun SafetyDoneStep(result: FirstSetup.Safety, onNext: () -> Unit, onRetake: () -> Unit) {
-    val passed = result == FirstSetup.Safety.PASSED
-    SetupPage(
-        icon = if (passed) Icons.Outlined.VerifiedUser else Icons.Outlined.Shield,
-        tint = if (passed) AppColors.success else AppColors.warning,
-        title = if (passed) L.onboarding.securityReview.passedTitle else L.onboarding.steps.safetySkippedTitle,
-        subtitle = L.onboarding.steps.safetyDoneText,
-        bottom = {
-            SetupPrimaryButton(mobileString(R.string.omc_setup_continue), onNext, icon = Icons.AutoMirrored.Filled.ArrowForward)
-            SetupTextButton(L.onboarding.steps.takeAgain, onRetake)
-        }
-    ) {}
-}
-
 // ------------------------------------------------------------------ done
 
 /**
@@ -333,7 +313,6 @@ internal fun DoneStep(
     linux: FirstSetup.Linux?,
     gemmy: Boolean,
     terminalIcon: Boolean,
-    safety: FirstSetup.Safety?,
     finishing: Boolean,
     onFinish: () -> Unit
 ) {
@@ -378,15 +357,8 @@ internal fun DoneStep(
                         )
                     )
                     add(Triple(L.common.theme, if (isAppInDarkTheme()) L.settings.dialog.dark else L.settings.dialog.light, true))
-                    add(Triple(L.onboarding.steps.sumGemmy, if (gemmy) L.common.on else L.common.off, true))
+                    add(Triple(L.onboarding.steps.sumLambie, if (gemmy) L.common.on else L.common.off, true))
                     add(Triple(L.onboarding.steps.sumTerminalIcon, if (terminalIcon) L.common.on else L.common.off, true))
-                    add(
-                        Triple(
-                            L.onboarding.steps.sumSafety,
-                            if (safety == FirstSetup.Safety.PASSED) L.onboarding.steps.passed else L.onboarding.steps.skipped,
-                            safety == FirstSetup.Safety.PASSED
-                        )
-                    )
                 }
                 rows.forEachIndexed { i, (label, value, ok) ->
                     if (i > 0) HorizontalDivider(Modifier.padding(vertical = 2.dp), color = AppColors.border.copy(alpha = 0.4f))

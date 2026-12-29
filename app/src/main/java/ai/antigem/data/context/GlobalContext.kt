@@ -19,7 +19,7 @@ import java.util.UUID
  * - The built-in context, written by the app: where the agent runs (Termux on Android, local mode only) and how to
  *   show images, videos and files in this chat. Read-only, on by default, can be turned off.
  * - The user's own entries. Each goes either into the first message of a chat or into every message, and is sent to
- *   Jarvis only if the user says so (Jarvis has strict rules that a note meant for normal chats could break).
+ *   Lambie only if the user says so (Lambie has strict rules that a note meant for normal chats could break).
  *
  * The first-message part goes once per chat: the app remembers which version each chat got and sends it again only
  * when it changed (app update, edited entry), after Claude compacted the chat, or when the first message was edited.
@@ -33,7 +33,7 @@ object GlobalContext {
         val enabled: Boolean = true,
         /** Sent with every message instead of only the first one of a chat. */
         val everyMessage: Boolean = false,
-        /** Also told to Jarvis (its chats and the chats it starts for tasks). */
+        /** Also told to Lambie (its chats and the chats it starts for tasks). */
         val forJarvis: Boolean = false
     )
 
@@ -138,7 +138,7 @@ object GlobalContext {
         append("$h Where you run\n")
         when (runPlace) {
             RunPlace.ANTIGEM -> {
-                append("- Android, in the AntiGem app's built-in Linux environment (Termux packages), as the app's own user. There is no sudo; /tmp, /usr and /etc are not usable.\n")
+                append("- Android, in the OhMyCode app's built-in Linux environment (Termux packages), as the app's own user. There is no sudo; /tmp, /usr and /etc are not usable.\n")
                 append("- Temporary files: use \$TMPDIR ($filesDir/usr/tmp), never /tmp. Install packages with `pkg install <name>`.\n")
                 append("- Home is \$HOME ($filesDir/home); phone storage is /sdcard.\n")
                 append("- Root & phone access: the phone may be rooted (`su -c '…'`), connected to adb (`adb shell …`) or have Shizuku (`rish -c '…'`). Never use any of them on your own; only when the user asks you to.\n\n")
@@ -153,13 +153,13 @@ object GlobalContext {
                 append("- Android's own tools (`termux-*`, `am`, `pm`) are not available here. The phone may be reachable through adb (`adb shell …`), Shizuku (`rish -c '…'`) or its root (`android-su -c '…'`): use them only when the user asks you to.\n\n")
             }
             RunPlace.SERVER -> {
-                append("- On the user's own server (not the phone): the user reads and answers in the AntiGem app on their phone. Paths are paths on the server.\n")
+                append("- On the user's own server (not the phone): the user reads and answers in the OhMyCode app on their phone. Paths are paths on the server.\n")
                 append(ROOT_RULE)
                 append("\n")
             }
             RunPlace.PC -> {
                 val pc = AuthPreferences.pcOverride?.pcName?.takeIf { it.isNotBlank() }
-                append("- On the user's computer${pc?.let { " ($it)" } ?: ""}, through AntiGem for VS Code: right now the user reads and answers on their phone (AntiGem's Connect to PC). Paths are paths on that computer.\n")
+                append("- On the user's computer${pc?.let { " ($it)" } ?: ""}, through OhMyCode for VS Code: right now the user reads and answers on their phone (OhMyCode's Connect to PC). Paths are paths on that computer.\n")
                 append(ROOT_RULE)
                 append("\n")
             }
@@ -186,7 +186,7 @@ object GlobalContext {
 
     private fun firstAppBody(): String = buildList {
         if (_builtInEnabled.value) add(builtInText())
-        // Settings → STEM & diagrams: the extra blocks this chat renders (normal chats only, not Jarvis)
+        // Settings → STEM & diagrams: the extra blocks this chat renders (normal chats only, not Lambie)
         ai.antigem.data.render.RenderBundle.promptSection(canReadFiles = canReadAppFiles)?.let { add(it) }
         // Settings → Language → AI replies: sent even with the built-in context off
         ai.antigem.i18n.LanguageManager.aiReplyContext()?.let { add(it) }
@@ -278,9 +278,9 @@ object GlobalContext {
         if (!sendFirst && every.isEmpty()) return null
         val intro = when {
             !sendFirst -> null
-            fresh -> "[AntiGem app context: from the app the user chats through, not written by the user. Follow it for this whole chat; it is not repeated.]"
-            known != null -> "[AntiGem app context, updated: it replaces the earlier copy in this chat. Follow it from now on.]"
-            else -> "[AntiGem app context: from the app the user chats through. Follow it from now on in this chat.]"
+            fresh -> "[OhMyCode app context: from the app the user chats through, not written by the user. Follow it for this whole chat; it is not repeated.]"
+            known != null -> "[OhMyCode app context, updated: it replaces the earlier copy in this chat. Follow it from now on.]"
+            else -> "[OhMyCode app context: from the app the user chats through. Follow it from now on in this chat.]"
         }
         return Outgoing(intro, if (sendFirst) app else "", if (sendFirst) own else "", every, fp.takeIf { sendFirst }, variables)
     }
@@ -314,44 +314,44 @@ object GlobalContext {
         sp?.edit()?.putString("sent", o.toString())?.apply()
     }
 
-    // ------------------------------------------------------------------ Jarvis
+    // ------------------------------------------------------------------ Lambie
 
     private const val JARVIS_PRIORITY =
-        "These are the user's notes for normal chats, shared with Jarvis. Follow them where they fit; if one conflicts with the Jarvis guide above, the Jarvis guide wins."
+        "These are the user's notes for normal chats, shared with Lambie. Follow them where they fit; if one conflicts with the Lambie guide above, the Lambie guide wins."
 
-    /** A section of the Jarvis guide (first message of a Jarvis chat): the built-in context and the user's Jarvis-enabled first-message entries. */
+    /** A section of the Lambie guide (first message of a Lambie chat): the built-in context and the user's Lambie-enabled first-message entries. */
     fun jarvisGuideSection(): String? {
         val parts = mutableListOf<String>()
-        if (_builtInEnabled.value) parts += "## AntiGem app context (for you and every chat you start)\n" + builtInText("###")
+        if (_builtInEnabled.value) parts += "## OhMyCode app context (for you and every chat you start)\n" + builtInText("###")
         ai.antigem.i18n.LanguageManager.aiReplyContext()?.let { parts += it }
         val own = active().filter { it.forJarvis && !it.everyMessage }
         if (own.isNotEmpty()) parts += "## The user's own instructions\n$JARVIS_PRIORITY\n\n" + entriesBlock(own)
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
     }
 
-    /** The user's Jarvis-enabled every-message entries, for the note in front of every Jarvis message. */
+    /** The user's Lambie-enabled every-message entries, for the note in front of every Lambie message. */
     fun jarvisEveryMessage(): String? {
         val own = active().filter { it.forJarvis && it.everyMessage }
         if (own.isEmpty()) return null
-        return "user's standing instructions (the Jarvis rules win on conflict): " + own.joinToString(" | ") { e ->
+        return "user's standing instructions (the Lambie rules win on conflict): " + own.joinToString(" | ") { e ->
             (if (e.title.isNotBlank()) "${e.title.trim()}: " else "") + e.text.trim().replace("\n", " ")
         }
     }
 
-    /** Changes whenever what Jarvis' guide carries from here changes (the guide is then sent again). */
+    /** Changes whenever what Lambie' guide carries from here changes (the guide is then sent again). */
     fun jarvisFingerprint(): String = Integer.toHexString(((jarvisGuideSection() ?: "") + (jarvisEveryMessage() ?: "")).hashCode())
 
-    /** The context for a chat Jarvis starts for a task: the built-in context and the user's Jarvis-enabled entries. */
+    /** The context for a chat Lambie starts for a task: the built-in context and the user's Lambie-enabled entries. */
     fun taskBody(): String? {
         val parts = mutableListOf<String>()
-        if (_builtInEnabled.value) parts += "[AntiGem app context: from the app, not the user. Follow it for this whole chat.]\n\n" + builtInText()
+        if (_builtInEnabled.value) parts += "[OhMyCode app context: from the app, not the user. Follow it for this whole chat.]\n\n" + builtInText()
         ai.antigem.i18n.LanguageManager.aiReplyContext()?.let { parts += it }
         val own = active().filter { it.forJarvis }
         if (own.isNotEmpty()) parts += "## The user's own instructions\n" + entriesBlock(own)
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
     }
 
-    /** A follow-up Jarvis sends to a task chat: the user's Jarvis-enabled every-message entries in front. */
+    /** A follow-up Lambie sends to a task chat: the user's Lambie-enabled every-message entries in front. */
     fun taskFollowUp(text: String): String {
         val own = active().filter { it.forJarvis && it.everyMessage }
         if (own.isEmpty()) return text

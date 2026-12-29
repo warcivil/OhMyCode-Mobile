@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Settings and bookkeeping of Jarvis (the hands-free voice mode). Everything is off until the user turns Jarvis on in
- * Settings → Jarvis. Values are read from any thread; every one is a StateFlow so the settings screen stays live.
+ * Settings → Lambie Assistant. Values are read from any thread; every one is a StateFlow so the settings screen stays live.
  */
 object JarvisPreferences {
     private var sp: SharedPreferences? = null
@@ -56,12 +56,12 @@ object JarvisPreferences {
     val enabled = pref("enabled", false)
     /**
      * The voice side of Jarvis: the floating button, the microphone, the wake phrase and replies read out loud. Off =
-     * "chat only": Jarvis works only in the Jarvis chats the user opens from the chat list, silently.
+     * "chat only": Jarvis works only in the Lambie chats the user opens from the chat list, silently.
      */
     val voiceAssistant = pref("voice_assistant", true)
     /** "CLAUDE", "AGY", "OPENCODE" or "CODEX": which agent runs the hidden Jarvis chat; blank until the user picks one. */
     val agent = pref("agent", "")
-    /** Model of the Jarvis chat; blank = the agent's default. */
+    /** Model of the Lambie chat; blank = the agent's default. */
     val modelId = pref("model_id", "")
 
     // ---- chat rotation (all manual-first: 0 / off means never)
@@ -104,8 +104,8 @@ object JarvisPreferences {
     val silenceMs = pref("silence_ms", 1500)
     /** "push" (button only) or "phrase" (say the wake phrase while hands-free is on). */
     val hotword = pref("hotword", "push")
-    /** One or more wake phrases, separated by commas ("hey jarvis, ok jarvis"). */
-    val wakePhrase = pref("wake_phrase", "hey jarvis")
+    /** One or more wake phrases, separated by commas ("hey lambie, ok lambie"). */
+    val wakePhrase = pref("wake_phrase", "hey lambie")
     /** "phrase" (the whole phrase must be heard) or "name" (the name alone, e.g. "Jarvis, …", wakes it). */
     val wakeMatch = pref("wake_match", "phrase")
     /** Old on/off switch of follow-up listening; replaced by [listenAfter], kept so old settings still load. */

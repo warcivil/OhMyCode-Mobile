@@ -335,7 +335,7 @@ private fun TokenLogin(host: String, hostValid: Boolean) {
     }
     OutlinedTextField(
         value = token, onValueChange = { token = it.trim() }, label = { Text(L.settings.gitLab.token) }, singleLine = true,
-        placeholder = { Text("glpat-…") },
+        placeholder = { Text(L.settings.gitLab.glpat) },
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = Modifier.searchableSetting(SettingsSection.GITLAB, L.settings.gitLab.token).fillMaxWidth()

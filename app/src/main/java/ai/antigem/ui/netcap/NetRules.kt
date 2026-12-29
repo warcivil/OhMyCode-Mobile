@@ -331,7 +331,7 @@ internal fun RuleEditScreen(rule: JSONObject) {
             ruleTypes().firstOrNull { it.id == type }?.let { Hint(it.hint) }
             OutlinedTextField(name, { name = it }, label = { Text(L.common.name) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
-                match, { match = it }, label = { Text(L.netcap.ui.matchLabel) }, placeholder = { Text("host:api.example.com path:/v1/*") },
+                match, { match = it }, label = { Text(L.netcap.ui.matchLabel) }, placeholder = { Text(L.netcap.netRules.hostApiExampleComPathV1) },
                 textStyle = TextStyle(fontFamily = Mono, fontSize = 13.sp), modifier = Modifier.fillMaxWidth()
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -349,7 +349,7 @@ internal fun RuleEditScreen(rule: JSONObject) {
                 "block" -> NumField(status, { status = it }, L.netcap.ui.blockStatus)
                 "mock" -> {
                     NumField(status, { status = it }, L.netcap.ui.status)
-                    OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(contentType, { contentType = it }, label = { Text(L.common.contentType) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     KVEditor(L.netcap.ui.headers, headers)
                     CodeField(body, { body = it }, L.netcap.ui.body)
                     OutlinedTextField(file, { file = it }, label = { Text(L.netcap.ui.orFile) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -357,7 +357,7 @@ internal fun RuleEditScreen(rule: JSONObject) {
                 "map_local" -> {
                     OutlinedTextField(file, { file = it }, label = { Text(L.netcap.ui.fileOrFolder) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Hint(L.netcap.ui.mapLocalHint)
-                    OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(contentType, { contentType = it }, label = { Text(L.common.contentType) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     KVEditor(L.netcap.ui.headers, headers)
                 }
                 "map_remote" -> {

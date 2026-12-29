@@ -141,7 +141,6 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         ai.antigem.data.media.InlineMediaStore.init(this)
         // picture pets (pet packs): the list loads in the background; power state for their still frames
         ai.antigem.ui.components.pet.pack.PetPacks.init(this)
-        ai.antigem.ui.components.pet.pack.PetStore.init(this)
         ai.antigem.ui.components.pet.pack.PackPower.start(this)
         UpdateCheckWorker.schedule(this)
         PluginUpdateCheckWorker.schedule(this)

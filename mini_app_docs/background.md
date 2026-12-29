@@ -2,13 +2,13 @@
 
 Like a native app, a mini app can do work while it is closed: check something online, sync, then post a
 notification. You write a background script, declare it in the manifest, and register named tasks with a schedule.
-When a task is due, AntiGem loads the script in an invisible page with the full SDK (no screen), calls your handler,
+When a task is due, OhMyCode loads the script in an invisible page with the full SDK (no screen), calls your handler,
 and closes the page when the handler's promise settles. Runs are limited to keep the phone's battery safe: at most 48
 per app per day, 60 seconds each, one at a time across all apps. Background tasks need the manifest's `background`
 script and the `background` permission.
 
 For a notification at a fixed time with no code to run, use a reminder instead
-([`AntiGem.notify.schedule`](notifications.md#reminders)): it needs no background permission and has no daily limit.
+([`OhMyCode.notify.schedule`](notifications.md#reminders)): it needs no background permission and has no daily limit.
 
 ## Setup
 
@@ -27,9 +27,9 @@ For a notification at a fixed time with no code to run, use a reminder instead
 2. In `background.js`, register a handler for each task, at the top level of the script:
 
    ```js
-   AntiGem.background.on('sync', async (task) => {
+   OhMyCode.background.on('sync', async (task) => {
      const items = await (await fetch('https://api.example.com/new')).json();
-     if (items.length) await AntiGem.notify.show({ id: 'sync', title: `${items.length} new items` });
+     if (items.length) await OhMyCode.notify.show({ id: 'sync', title: `${items.length} new items` });
    });
    ```
 
@@ -37,8 +37,8 @@ For a notification at a fixed time with no code to run, use a reminder instead
    task keeps its timing.
 
    ```js
-   if (await AntiGem.permissions.request('background') === 'granted') {
-     await AntiGem.background.register('sync', { every: '1h', network: 'any' });
+   if (await OhMyCode.permissions.request('background') === 'granted') {
+     await OhMyCode.background.register('sync', { every: '1h', network: 'any' });
    }
    ```
 
@@ -74,10 +74,10 @@ Conditions, for `every` and `delay` only (an `at` task runs at its time regardle
 | `batteryNotLow` | boolean | `false` | Wait while the battery is low |
 
 ```js
-await AntiGem.background.register('rain-check', { every: '1h', network: 'any' });
-await AntiGem.background.register('digest', { at: '07:30', repeat: 'daily' });
-await AntiGem.background.register('cleanup', { delay: '10m' });
-await AntiGem.background.register('backup', { every: '1d', network: 'unmetered', charging: true });
+await OhMyCode.background.register('rain-check', { every: '1h', network: 'any' });
+await OhMyCode.background.register('digest', { at: '07:30', repeat: 'daily' });
+await OhMyCode.background.register('cleanup', { delay: '10m' });
+await OhMyCode.background.register('backup', { every: '1d', network: 'unmetered', charging: true });
 ```
 
 Registering a task name again replaces its options. Re-registering an `every` task with the same kind of schedule
@@ -87,12 +87,12 @@ starts its delay over.
 ## The handler
 
 ```js
-AntiGem.background.on('hn-digest', async (task) => {
+OhMyCode.background.on('hn-digest', async (task) => {
   // task = {name, reason, runId, data}
   const [topId] = await (await fetch('https://hacker-news.firebaseio.com/v0/topstories.json')).json();
   if (localStorage.getItem('hn.top') === String(topId)) return;
   localStorage.setItem('hn.top', String(topId));
-  await AntiGem.notify.show({ id: 'hn', title: 'New #1 on Hacker News' });
+  await OhMyCode.notify.show({ id: 'hn', title: 'New #1 on Hacker News' });
   console.log(`hn-digest (${task.reason}): ${topId}`);
 });
 ```
@@ -107,7 +107,7 @@ AntiGem.background.on('hn-digest', async (task) => {
 - **The handler's promise is the run.** Do all the work, and `await` it, before the handler returns. When the promise
   resolves the run is recorded as `ok`; a rejection or a thrown error records `error` with its message. Then the page
   is closed.
-- Register handlers at the top level of the background script, synchronously. AntiGem looks for the handler when the
+- Register handlers at the top level of the background script, synchronously. OhMyCode looks for the handler when the
   page has loaded; a task with no handler fails with "No handler".
 - The script may load more code: `importScripts` is not available (it's a page), but `<script>` tags added to
   `document`, `import()` and, with `"type": "module"`, static imports work.
@@ -120,7 +120,7 @@ background script with the task name `notification` (when the app has a backgrou
 permission). The event is in `task.data`:
 
 ```js
-AntiGem.background.on('notification', async (task) => {
+OhMyCode.background.on('notification', async (task) => {
   const e = task.data;                     // {id, action, reply?}
   if (e.id === 'timer' && e.action === 'pause') await pauseTimerFromStoredState();
   if (e.reply) localStorage.setItem('lastReply', e.reply);
@@ -140,16 +140,16 @@ same permissions as the app's pages.
 
 | Works | Doesn't |
 |---|---|
-| `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` | Dialogs: `AntiGem.ui.alert/confirm/prompt/sheet/pickDate/pickTime/viewMedia` reject with `NotSupportedError` |
-| `localStorage`, `sessionStorage`, `AntiGem.storage`, IndexedDB | `AntiGem.fs.pick`, `AntiGem.fs.pickFolder` (`NotSupportedError`) |
-| `AntiGem.fs` (read and write), `AntiGem.cookies` | `AntiGem.nav.push`, `AntiGem.device.share`, `AntiGem.device.openUrl`, `AntiGem.intent.send` (`NotSupportedError`) |
-| `AntiGem.notify` (show, schedule, …) | `AntiGem.permissions.request` shows no prompt; it returns the current state |
-| `AntiGem.mcp`, `AntiGem.thread`, Web Workers | `AntiGem.ui.toast` and `AntiGem.ui.statusBar` do nothing |
-| `AntiGem.background.register/list/cancel/run` | `alert()` returns at once, `confirm()` returns `false` and `prompt()` returns `null`, with a warning in the console |
-| `AntiGem.device.copy/info/status`, `console.*` | `resume`, `pause`, `network`, `battery` events are not sent |
+| `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` | Dialogs: `OhMyCode.ui.alert/confirm/prompt/sheet/pickDate/pickTime/viewMedia` reject with `NotSupportedError` |
+| `localStorage`, `sessionStorage`, `OhMyCode.storage`, IndexedDB | `OhMyCode.fs.pick`, `OhMyCode.fs.pickFolder` (`NotSupportedError`) |
+| `OhMyCode.fs` (read and write), `OhMyCode.cookies` | `OhMyCode.nav.push`, `OhMyCode.device.share`, `OhMyCode.device.openUrl`, `OhMyCode.intent.send` (`NotSupportedError`) |
+| `OhMyCode.notify` (show, schedule, …) | `OhMyCode.permissions.request` shows no prompt; it returns the current state |
+| `OhMyCode.mcp`, `OhMyCode.thread`, Web Workers | `OhMyCode.ui.toast` and `OhMyCode.ui.statusBar` do nothing |
+| `OhMyCode.background.register/list/cancel/run` | `alert()` returns at once, `confirm()` returns `false` and `prompt()` returns `null`, with a warning in the console |
+| `OhMyCode.device.copy/info/status`, `console.*` | `resume`, `pause`, `network`, `battery` events are not sent |
 
-`localStorage` and `AntiGem.storage` changes made here reach open pages of the app as `storage` events, as usual.
-`AntiGem.page.background` and `AntiGem.background.isBackground` are `true`.
+`localStorage` and `OhMyCode.storage` changes made here reach open pages of the app as `storage` events, as usual.
+`OhMyCode.page.background` and `OhMyCode.background.isBackground` are `true`.
 
 ## Limits
 
@@ -170,13 +170,13 @@ granted, a required permission is missing, the app is a development app and Deve
 app's files no longer match its signature. A skipped `notification` run keeps its event: it is delivered to the app,
 with `queued: true`, when the app is next opened.
 
-Android may delay or skip background work while AntiGem's battery use is optimized (App info shows a warning with an
-"Allow" button), and exact times need AntiGem's "Alarms & reminders" access on Android 12+. Force-stopping AntiGem
-stops all scheduled work until AntiGem is opened again.
+Android may delay or skip background work while OhMyCode's battery use is optimized (App info shows a warning with an
+"Allow" button), and exact times need OhMyCode's "Alarms & reminders" access on Android 12+. Force-stopping OhMyCode
+stops all scheduled work until OhMyCode is opened again.
 
 ## Seeing what happened
 
-- `AntiGem.background.list()` returns each task with its `lastRun`.
+- `OhMyCode.background.list()` returns each task with its `lastRun`.
 - App info → Background lists the tasks, their last run (time, status, duration, error), how many of the 48 daily
   runs were used, and a "Run now" button.
 - Every run writes a line to the app's console log, like `Background task "sync" (schedule) finished in 812 ms`

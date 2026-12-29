@@ -820,7 +820,7 @@ private fun ProviderEditor(
                     if (part == ProviderPart.ADVANCED) EditorSection(L.claude.providers.advanced, L.claude.providers.extraRequestHeadersAndEnvironment) {
                         OutlinedTextField(
                             headers, { headers = it }, label = { Text(L.claude.providers.headersOnePerLine) }, minLines = 2, maxLines = 6,
-                            placeholder = { Text("X-Title: AntiGem\nHTTP-Referer: https://example.com") },
+                            placeholder = { Text("X-Title: OhMyCode\nHTTP-Referer: https://example.com") },
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(

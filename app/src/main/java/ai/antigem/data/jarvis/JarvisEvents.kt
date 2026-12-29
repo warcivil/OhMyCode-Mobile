@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 import ai.antigem.i18n.L
 
 /**
- * News for the Jarvis managers: a task finished, failed, got stuck, wants an approval or asks something, or the
+ * News for the Lambie managers: a task finished, failed, got stuck, wants an approval or asks something, or the
  * autopilot nudges an unfinished mission. News is queued per manager and handed over in ONE message once that
  * manager is free (everything that came in meanwhile, together), as a structured block the model cannot confuse with
  * the user's words or with another chat's: `<jarvis_events>` with one `<event>` per item and the sub-agent's own reply
@@ -111,7 +111,7 @@ object JarvisEvents {
     /** The one line the chat shows for the whole batch. */
     fun label(events: List<Event>): String {
         val parts = events.map { e -> if (e.title.isBlank()) "Mission: ${kindWord(e.kind)}" else "${e.title.take(30)}: ${kindWord(e.kind)}" }
-        val head = if (events.size == 1) "⚡ Jarvis · " else "⚡ Jarvis · ${events.size} updates — "
+        val head = if (events.size == 1) "⚡ Lambie · " else "⚡ Lambie · ${events.size} updates — "
         return head + parts.take(4).joinToString(" · ") + if (parts.size > 4) " · +${parts.size - 4} more" else ""
     }
 
@@ -148,7 +148,7 @@ object JarvisEvents {
     private fun handling(owner: String, events: List<Event>): String = buildString {
         val voice = owner == JarvisManagers.VOICE
         val kinds = events.map { it.kind }.toSet()
-        append("These are automatic messages from the AntiGem app about work YOU delegated; they are not the user's words. ")
+        append("These are automatic messages from the OhMyCode app about work YOU delegated; they are not the user's words. ")
         append("Each <event> is separate: read every <task_reply> as that sub-agent's own report.\n")
         if (voice) append("- Tell the user with ONE jarvis_speak covering all events together (one or two short spoken sentences), not one call per event.\n")
         else append("- Write the user a short update in this chat (a line per event, plain and concrete).\n")
@@ -169,7 +169,7 @@ object JarvisEvents {
     /** The whole message for a batch: label for the chat, structured events, the manager's brief, how to handle it. */
     fun format(owner: String, events: List<Event>, guardNote: String?): String {
         val body = buildString {
-            append(OPEN).append("${events.size}\" from=\"AntiGem app (automatic, not typed by the user)\">\n")
+            append(OPEN).append("${events.size}\" from=\"OhMyCode app (automatic, not typed by the user)\">\n")
             events.forEachIndexed { i, e -> append(e.toXml(i + 1)) }
             append("</jarvis_events>\n\n")
             if (!guardNote.isNullOrBlank()) append("<app_note>\n$guardNote\n</app_note>\n\n")
@@ -256,7 +256,7 @@ object JarvisEvents {
         val now = System.currentTimeMillis()
         val voice = owner == JarvisManagers.VOICE
         if (!voice && !JarvisManagers.isTextManager(owner)) {
-            // that Jarvis chat is gone: its news (and its tasks) belong to the voice chat now
+            // that Lambie chat is gone: its news (and its tasks) belong to the voice chat now
             drain(owner).forEach { post(JarvisManagers.VOICE, it) }
             queues.remove(owner)
             inFlight.remove(owner)?.batch?.forEach { post(JarvisManagers.VOICE, it) }
@@ -279,7 +279,7 @@ object JarvisEvents {
         val oldest = queued.minOfOrNull { it.at }
         val active = ownsActive(owner)
         var busy = if (voice) JarvisController.isVoiceChatBusy() else JarvisDriver.isBusy(owner)
-        // a Jarvis text chat with something going on keeps a live backend (its state, messages and approvals stay current)
+        // a Lambie text chat with something going on keeps a live backend (its state, messages and approvals stay current)
         if (!voice && (queued.isNotEmpty() || active || busy)) {
             JarvisDriver.ensure(owner)
             busy = busy || JarvisDriver.isBusy(owner)

@@ -243,7 +243,7 @@ object LocalEnvironmentManager {
 
     private fun updateGeneratedTermuxProfiles(legacy: String, owner: String) {
         val profiles = listOf(
-            File(owner, "home/.bashrc") to "# AntiGem Local Linux Environment\n",
+            File(owner, "home/.bashrc") to "# OhMyCode Local Linux Environment\n",
             File(owner, "usr/etc/profile") to ""
         )
         for ((file, header) in profiles) {
@@ -385,11 +385,11 @@ object LocalEnvironmentManager {
                 |    done
                 |fi
                 |if [ -z "${'$'}TARGET" ]; then
-                |    echo "Claude Code is not installed. Install it in AntiGem: Settings > Claude Code > Account & CLI." >&2
+                |    echo "Claude Code is not installed. Install it in OhMyCode: Settings > Claude Code > Account & CLI." >&2
                 |    exit 127
                 |fi
                 |if [ ! -x "${'$'}LOADER" ]; then
-                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen AntiGem to restore it." >&2
+                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen OhMyCode to restore it." >&2
                 |    exit 127
                 |fi
                 |# termux-exec is a bionic library: it must not be preloaded into the glibc process
@@ -468,11 +468,11 @@ object LocalEnvironmentManager {
                 |GLIBC_LIB="$prefix/glibc/lib"
                 |LOADER="${'$'}GLIBC_LIB/$GLIBC_LOADER"
                 |if [ ! -f "${'$'}TARGET" ]; then
-                |    echo "OpenCode is not installed. Install it in AntiGem: Settings > OpenCode." >&2
+                |    echo "OpenCode is not installed. Install it in OhMyCode: Settings > OpenCode." >&2
                 |    exit 127
                 |fi
                 |if [ ! -x "${'$'}LOADER" ]; then
-                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen AntiGem to restore it." >&2
+                |    echo "The glibc runtime is missing (${'$'}LOADER). Reopen OhMyCode to restore it." >&2
                 |    exit 127
                 |fi
                 |# termux-exec is a bionic library: it must not be preloaded into the glibc process
@@ -654,28 +654,28 @@ object LocalEnvironmentManager {
         val settings = "Settings → Termux Support → Termux:API"
         val header = """
             |#!$prefix/bin/bash
-            |# Written by AntiGem (edits are overwritten). The termux-* commands (termux-api package) run this with an API
-            |# method. $settings chooses who handles them: AntiGem itself (built-in) or AntiGem's Termux:API app.
+            |# Written by OhMyCode (edits are overwritten). The termux-* commands (termux-api package) run this with an API
+            |# method. $settings chooses who handles them: OhMyCode itself (built-in) or OhMyCode's Termux:API app.
             |""".trimMargin()
         if (external) {
             val route = if (appInstalled) """
-                |# Mode: AntiGem's Termux:API app ($apiApp). Every call goes to it, through the termux-api package's own
+                |# Mode: OhMyCode's Termux:API app ($apiApp). Every call goes to it, through the termux-api package's own
                 |# binary (termux-api.distrib: moved there with dpkg-divert, so it and this file never overwrite each other).
                 |exec '$prefix/libexec/termux-api.distrib' "${'$'}@"
                 |""" else """
-                |# Mode: AntiGem's Termux:API app, which isn't installed (the app checks when it writes this file).
-                |echo "termux-api: AntiGem's Termux:API app ($apiApp) isn't installed. Install it, or choose Built-in in $settings." >&2
+                |# Mode: OhMyCode's Termux:API app, which isn't installed (the app checks when it writes this file).
+                |echo "termux-api: OhMyCode's Termux:API app ($apiApp) isn't installed. Install it, or choose Built-in in $settings." >&2
                 |exit 1
                 |"""
             return header + "\n" + route.trimMargin() + "\n"
         }
         val body = """
-            |# Mode: built-in. Only the methods AntiGem's receiver handles (TermuxApiReceiver.BUILT_IN_METHODS).
+            |# Mode: built-in. Only the methods OhMyCode's receiver handles (TermuxApiReceiver.BUILT_IN_METHODS).
             |METHOD="${'$'}1"
             |case "${'$'}METHOD" in
             |    $builtin) ;;
             |    *)
-            |        echo "termux-api: ${'$'}METHOD isn't built into AntiGem. Install AntiGem's Termux:API app and choose it in $settings." >&2
+            |        echo "termux-api: ${'$'}METHOD isn't built into OhMyCode. Install OhMyCode's Termux:API app and choose it in $settings." >&2
             |        exit 1
             |        ;;
             |esac
@@ -1553,7 +1553,7 @@ object LocalEnvironmentManager {
         // Coming from the chroot: its bridge outlives the app, so it is stopped (and its terminals closed) first
         val wasChroot = authPreferences.isChrootModeSync()
         if (wasChroot) {
-            log("Stopping the Ubuntu chroot's bridge: the agents move to AntiGem's built-in environment…")
+            log("Stopping the Ubuntu chroot's bridge: the agents move to OhMyCode's built-in environment…")
             runCatching { LocalServerManager.stopServerCompletely() }
             runCatching { ai.antigem.data.local.chroot.ChrootManager.stopBridge(appContext) }
             runCatching { LocalTerminalManager.closeAll() }
@@ -2193,7 +2193,7 @@ object LocalEnvironmentManager {
         val bashrc = File(homeDir, ".bashrc")
         if (restoring && !bashrc.exists()) {
             bashrc.writeText(
-                """# AntiGem Local Linux Environment
+                """# OhMyCode Local Linux Environment
 $pathExports
 export TERM="xterm-256color"
 export COLORTERM="truecolor"
