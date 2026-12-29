@@ -527,7 +527,7 @@ object ChrootInstaller {
 
     fun sourceLabel(source: ChrootSource): String = when (source) {
         is ChrootSource.Official -> "official ${source.release.label}"
-        is ChrootSource.Prebuilt -> "AntiGem prebuilt ($PREBUILT_TAG)"
+        is ChrootSource.Prebuilt -> "OhMyCode prebuilt ($PREBUILT_TAG)"
         is ChrootSource.Url -> "url ${source.url.take(200)}"
         is ChrootSource.LocalFile -> "file ${source.displayName.take(120)}"
     }

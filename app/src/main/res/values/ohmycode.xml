@@ -77,4 +77,6 @@
     <string name="omc_missing_node">Node.js is missing. In the local terminal, run pkg install nodejs-lts npm and restart the server.</string>
     <string name="omc_checks">Checks %1$s</string>
     <string name="omc_inspect">Prices and routes for %1$s</string>
+    <string name="omc_space_manager">OhMyCode Space Manager</string>
+    <string name="omc_lambie_assistant">Lambie Assistant</string>
 </resources>

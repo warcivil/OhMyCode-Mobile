@@ -4,7 +4,7 @@ import ai.antigem.i18n.L
 import ai.antigem.ui.settings.chain
 
 /**
- * What Jarvis knows about using AntiGem ("how do I add an MCP server", "where is the theme"), so it can guide the user by
+ * What Lambie knows about using AntiGem ("how do I add an MCP server", "where is the theme"), so it can guide the user by
  * voice. The settings pages come from the app's own list, so their names are always the real ones.
  */
 object JarvisAppGuide {
@@ -23,10 +23,10 @@ object JarvisAppGuide {
     private val entries: List<Entry> by lazy {
         listOf(
             Entry("overview", listOf("what is", "antigem", "app", "features", "can you", "overview"), """
-AntiGem runs two coding agents on the phone: Antigravity (agy, Google) and Claude Code (Anthropic's claude CLI), each in normal chats.
+OhMyCode runs two coding agents on the phone: Antigravity (agy, Google) and Claude Code (Anthropic's claude CLI), each in normal chats.
 It also has a Linux terminal, a code editor (IDE) with Git, an in-app browser, notes and to-dos, built-in MCP servers, and custom
 plugins. Screens: chat, ide, terminal, browser, notes (jarvis_open_screen). Settings: open the chat list (the side drawer of the
-chat screen) and tap Settings at its bottom left, or ask Jarvis to open a settings page (jarvis_open_settings).
+chat screen) and tap Settings at its bottom left, or ask Lambie to open a settings page (jarvis_open_settings).
 """.trim()),
             Entry("settings", listOf("settings", "where", "find", "page", "menu", "option", "configure"), ""),
             Entry("agents", listOf("agent", "antigravity", "claude", "both", "turn on", "enable", "switch agent", "new chat agent"), """
@@ -49,11 +49,11 @@ are there too. MCP servers, skills and Google plugins are in Settings → Antigr
 MCP servers give the agents tools. Antigravity: Settings → Antigravity → MCP Servers. Claude Code: Settings → Claude Code → MCP. Both have
 one-tap presets for the built-in servers: Browser (open pages, click, type, read, screenshots), Terminal (sessions, commands,
 output), Android (see and control the phone; must be allowed in Settings → Android Automation), Notes & To-dos, Custom Plugin,
-Plugin Developer, Mini App Developer (build, test and sign mini apps), Theme, Stitch, and Jarvis (this voice control). The Jarvis server must be added to the agent that runs Jarvis:
-Settings → Jarvis → Setup for this agent has a one-tap Add button.
+Plugin Developer, Mini App Developer (build, test and sign mini apps), Theme, Stitch, and Lambie (this voice control). The Lambie server must be added to the agent that runs Lambie:
+Settings → Lambie → Setup for this agent has a one-tap Add button.
 """.trim()),
             Entry("plugins", listOf("plugin", "extension", "skill", "install plugin", "/plu"), """
-Custom AntiGem plugins (Settings → Custom AntiGem Plugins) add MCP tools and skills. Install from a ZIP or a GitHub repository;
+Custom OhMyCode plugins (Settings → Custom OhMyCode Plugins) add MCP tools and skills. Install from a ZIP or a GitHub repository;
 enable, disable, reload and update without restarting. In a chat, type /plu: to use a plugin or one of its skills.
 Your own slash commands that expand into full prompts are in Settings → Slash Commands.
 """.trim()),
@@ -65,14 +65,14 @@ to this phone over Wireless debugging.
             Entry("ide", listOf("ide", "editor", "code", "file", "project", "open project", "git", "commit", "push", "clone"), """
 The IDE screen is a code editor with tabs, find and replace, a file explorer and a terminal sheet. Projects are folders; the
 active project is where new chats work. Git: clone, status, diffs, commit, pull and push from the source control view.
-Jarvis can open projects and files (jarvis_ide_open_project, jarvis_ide_open_file) and search code (jarvis_ide_search_code).
+Lambie can open projects and files (jarvis_ide_open_project, jarvis_ide_open_file) and search code (jarvis_ide_search_code).
 """.trim()),
             Entry("github", listOf("github", "gh", "repo", "repository", "repositories", "clone", "push", "pull", "commit", "private repo", "new repo", "git login", "git credentials"), """
 Settings → Connections → GitHub installs the GitHub CLI (gh) with pkg in Termux (in Ubuntu chroot and server mode the user
 installs gh themselves) and signs in with the browser (a one-time code) or a token. After sign-in git uses that login for
 github.com by itself (gh auth setup-git) and gets a commit identity from the profile, so clone, pull, commit and push work in
 the terminal, the IDE and agent commands, private repositories too. The page shows the account and its repositories (tap one to
-clone and open it). Jarvis: jarvis_github_status, jarvis_github_list_repos, jarvis_github_clone (clones and makes it the active
+clone and open it). Lambie: jarvis_github_status, jarvis_github_list_repos, jarvis_github_clone (clones and makes it the active
 project), jarvis_github_create_repo (new private/public repository, optionally linked to a project and pushed); commits and
 later pushes are plain git commands.
 """.trim()),
@@ -81,7 +81,7 @@ Settings → Connections → GitLab installs the GitLab CLI (glab-cli) with pkg 
 installs glab themselves) and signs in to gitlab.com or a self-hosted GitLab host with the browser (OAuth device code) or a
 personal access token. After sign-in git uses glab's credential helper and gets a commit identity from the profile, so clone,
 pull, commit and push work in the terminal, the IDE, the Clone Repository dialog and agent commands, private projects too. The
-page shows the account and its projects (tap one to clone and open it). Jarvis: jarvis_gitlab_status, jarvis_gitlab_list_repos,
+page shows the account and its projects (tap one to clone and open it). Lambie: jarvis_gitlab_status, jarvis_gitlab_list_repos,
 jarvis_gitlab_clone (clones and makes it the active project), jarvis_gitlab_create_repo (new private/public project, optionally
 linked to a project and pushed); commits and later pushes are plain git commands.
 """.trim()),
@@ -103,36 +103,36 @@ When app settings are allowed, use jarvis_set_setting with theme_mode for SYSTEM
 """.trim()),
             Entry("backups", listOf("backup", "restore", "rootfs", "uninstall", "clear data", "update", "apk"), """
 Settings → Backups & Restore backs up and restores the Linux rootfs (saved in a folder the user picks), projects and the chats
-of Antigravity, Claude Code, Codex and OpenCode (the user ticks which agents) to phone storage. AntiGem's own app settings are
+of Antigravity, Claude Code, Codex and OpenCode (the user ticks which agents) to phone storage. OhMyCode's own app settings are
 not backed up. Data Loss Protection has an uninstall shield and a guard against Clear data. App updates are checked in the app.
 """.trim()),
             Entry("server_mode", listOf("server", "vps", "remote", "ssh server", "server mode"), """
 Server mode (Settings → Servers): the bridge, the Antigravity hub, Claude Code, projects and the shell run on your own Linux server,
 the phone only shows the UI. Turn on Remote server (SSH), enter the bridge and hub addresses, SSH host, user and key, Save, Reopen.
-The full guide is docs/remote-server.md in the AntiGem repository.
+The full guide is docs/remote-server.md in the OhMyCode repository.
 """.trim()),
-            Entry("jarvis", listOf("jarvis", "voice", "hands-free", "hands free", "wake", "trigger", "orb", "listen", "send", "quiet", "headset", "tile"), """
-Jarvis (Settings → Jarvis): talk to the app hands-free. Triggers: tap the orb, the notification's Talk button, the Quick Settings
-tile "Jarvis", a headset / Bluetooth button or a wake phrase. With hands-free and Headset button on, one press talks or
-sends. A double tap wakes Jarvis when idle and stops it when active. Some earbuds send Next for this gesture.
-Long-press the orb for the Jarvis panel (tasks, conversation, typing, quick switches).
+            Entry("jarvis", listOf("lambie", "jarvis", "voice", "hands-free", "hands free", "wake", "trigger", "orb", "listen", "send", "quiet", "headset", "tile"), """
+Lambie (Settings → Lambie): talk to the app hands-free. Triggers: tap the orb, the notification's Talk button, the Quick Settings
+tile "Lambie Assistant", a headset / Bluetooth button or a wake phrase. With hands-free and Headset button on, one press talks or
+sends. A double tap wakes Lambie when idle and stops it when active. Some earbuds send Next for this gesture.
+Long-press the orb for the Lambie panel (tasks, conversation, typing, quick switches).
 Sending: by default nothing is sent while you pause to think; end with a send phrase ("send it", "send kar do", "bhej do") or tap
 Send / press the headset button. A cancel phrase ("scratch that", "never mind", "rehne do") throws the message away. Both phrase
-lists are editable in Settings → Jarvis → Listening & sending → When to send (open the phrase lists with Edit), where "Send automatically when I pause" can also be switched on.
-After Jarvis speaks it listens for a reply when it expects one (or always / never); with no word at all for a few seconds the
-mic closes. Settings → Jarvis → Personality & you: whom Jarvis speaks as (female, male, neutral: matters in Hindi and similar
-languages) and notes about you (what to call you, language, context), sent with the first message of every Jarvis chat.
+lists are editable in Settings → Lambie → Listening & sending → When to send (open the phrase lists with Edit), where "Send automatically when I pause" can also be switched on.
+After Lambie speaks it listens for a reply when it expects one (or always / never); with no word at all for a few seconds the
+mic closes. Settings → Lambie → Personality & you: whom Lambie speaks as (female, male, neutral: matters in Hindi and similar
+languages) and notes about you (what to call you, language, context), sent with the first message of every Lambie chat.
 The side-talk filter ignores what you say to other people. Quiet mode shows answers instead of speaking. Keep-screen-on, orb size and look are in the Look section.
-Jarvis' own options can be changed by voice (jarvis_set_setting keys starting with jarvis_).
+Lambie's own options can be changed by voice (jarvis_set_setting keys starting with jarvis_).
 """.trim()),
             Entry("tasks", listOf("task", "background", "monitor", "manager", "running", "progress", "status", "redirect"), """
-Big jobs run as Jarvis tasks: each in its own chat that Jarvis watches. Jarvis says when one finishes, fails, gets stuck, needs an
+Big jobs run as Lambie tasks: each in its own chat that Lambie watches. Lambie says when one finishes, fails, gets stuck, needs an
 approval or asks a question, and can pass your answer or a new direction on. Ask "how is the build going", "tell the build to also
-run the tests", "stop the build". The tasks are listed in the Jarvis panel (long-press the orb) with open and stop buttons.
+run the tests", "stop the build". The tasks are listed in the Lambie panel (long-press the orb) with open and stop buttons.
 """.trim()),
             Entry("troubleshooting", listOf("not working", "problem", "error", "broken", "fix", "cannot", "can't", "offline", "doesn't", "mic", "microphone"), """
-Jarvis can't control the app: the Jarvis MCP server is not added to the agent running Jarvis (Settings → Jarvis → Setup for this agent → Add).
-Jarvis doesn't hear: allow the microphone (Setup), or choose "This device" under Listening & sending → Recognition. Jarvis is silent: check the voice in
+Lambie can't control the app: the Lambie MCP server is not added to the agent running Lambie (Settings → Lambie → Setup for this agent → Add).
+Lambie doesn't hear: allow the microphone (Setup), or choose "This device" under Listening & sending → Recognition. Lambie is silent: check the voice in
 Voice output (Test voice) and that quiet mode is off. Wake phrase doesn't work: hands-free must be on, Trigger set to Wake phrase.
 Chats don't answer: jarvis_get_health shows the bridge, the hub and Claude Code; restart the server from Settings → Servers.
 """.trim())

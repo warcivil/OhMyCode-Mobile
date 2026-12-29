@@ -12,7 +12,7 @@ import org.json.JSONObject
  */
 object TeamAdminTools {
 
-    const val INSTRUCTIONS = "Debug tools for testing AntiGem Teams: create members, talk to them, read the hidden-chat gate."
+    const val INSTRUCTIONS = "Debug tools for testing OhMyCode Teams: create members, talk to them, read the hidden-chat gate."
 
     fun tools(): JSONArray = JSONArray().apply {
         put(tool("team_admin_list", "Members, teams and every member session."))
@@ -55,11 +55,11 @@ object TeamAdminTools {
         put(tool("team_admin_routines", "Every routine with its schedule, next run, stats."))
         put(tool("team_admin_routine_do", "run / pause / resume / delete a routine.", listOf("id", "action"), "id" to "string", "action" to "string"))
         put(tool("team_admin_routine_tick", "Run the routine clock now (as the minute timer does)."))
-        put(tool("team_admin_held", "Work waiting from before AntiGem closed (held letters)."))
+        put(tool("team_admin_held", "Work waiting from before OhMyCode closed (held letters)."))
         put(tool("team_admin_held_do", "continue / drop the held work.", listOf("action"), "action" to "string"))
         put(tool("team_admin_company", "Set company settings: routines_on, catch_up, morning_on, morning_at (HH:mm), working_at_once.", emptyList(),
             "routines_on" to "boolean", "catch_up" to "boolean", "morning_on" to "boolean", "morning_at" to "string", "working_at_once" to "number"))
-        put(tool("team_admin_jarvis_teams", "What jarvis_teams returns (the same code, without Jarvis being on)."))
+        put(tool("team_admin_jarvis_teams", "What jarvis_teams returns (the same code, without Lambie being on)."))
         put(tool("team_admin_jarvis_send", "What jarvis_teams_send does: to a member or team, as task or message.", listOf("to", "text"),
             "to" to "string", "text" to "string", "as" to "string", "title" to "string"))
         put(tool("team_admin_gate", "The hidden-chat gate: team chat ids, which are kept out of the chat list, and whether a native id is listed.",

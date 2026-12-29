@@ -354,7 +354,7 @@ class Suite(private val server: String, private val rps: Int, private val second
         var skipped = 0
         for (alias in system.aliases()) {
             val c = system.getCertificate(alias) as X509Certificate
-            if (c.subjectX500Principal.name.contains("AntiGem")) { skipped++; continue }
+            if (c.subjectX500Principal.name.contains("OhMyCode")) { skipped++; continue }
             own.setCertificateEntry(alias, c)
         }
         val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(own) }
@@ -367,6 +367,6 @@ class Suite(private val server: String, private val rps: Int, private val second
         val firstFailed = first.exceptionOrNull() is SSLException
         // fresh: the first try fails, the next passes through; already known: both pass through
         val ok = (firstFailed || first.getOrNull() == 200) && second.getOrNull() == 200
-        return Triple(ok, "AntiGem CA left out: $skipped; first: ${first.exceptionOrNull()?.javaClass?.simpleName ?: first.getOrNull()}, second: ${second.getOrNull() ?: second.exceptionOrNull()?.message}", "")
+        return Triple(ok, "OhMyCode CA left out: $skipped; first: ${first.exceptionOrNull()?.javaClass?.simpleName ?: first.getOrNull()}, second: ${second.getOrNull() ?: second.exceptionOrNull()?.message}", "")
     }
 }

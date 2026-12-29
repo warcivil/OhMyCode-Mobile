@@ -37,7 +37,7 @@ def verify(apk, build_tools, arch, bundle):
                 for marker in forbidden:
                     require(marker not in payload, f"AntiGem usage reporting in {name}: {marker!r}")
         english, russian = (json.loads(z.read(f"assets/i18n/{code}.json"))["strings"] for code in ("en", "ru"))
-        labels = {"onboarding.steps.welcomeTitle": "OhMyCode Mobile", "onboarding.steps.sumGemmy": "Gemmy"}
+        labels = {"onboarding.steps.welcomeTitle": "OhMyCode Mobile", "onboarding.steps.sumLambie": "Lambie"}
         for key, source in english.items():
             require(not key.startswith("analytics."), f"stale usage reporting string: {key}")
             if key.startswith(("onboarding.", "mirrors.", "settings.fullScreenLocalToolsInstaller.",

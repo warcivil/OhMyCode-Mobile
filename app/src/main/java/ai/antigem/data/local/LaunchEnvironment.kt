@@ -118,7 +118,7 @@ internal object LaunchEnvironment {
         val uid = Process.myUid()
         val server = LocalServerSocket("antigem.launch.$uid")
         serving = true
-        thread(name = "AntiGem environment", isDaemon = true) {
+        thread(name = "OhMyCode environment", isDaemon = true) {
             while (true) {
                 val client = try { server.accept() } catch (_: Exception) { break }
                 runCatching {

@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Store
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,8 +50,8 @@ private fun InspectPack(review: PackReview) {
                 review.art?.let { androidx.compose.foundation.Image(it.asImageBitmap(), pack.name, Modifier.fillMaxWidth().height(112.dp)) }
                 if (pack.author.isNotBlank()) Text(L.pets.packs.by(pack.author))
                 if (pack.license.isNotBlank()) Text(pack.license)
-                Text(L.pets.store.stats(pack.animations.size, pack.animations.values.sumOf { it.frames.size }, pack.states.size))
-                if (review.replacing) Text(L.pets.store.replaceHint, color = MaterialTheme.colorScheme.error)
+                Text(L.pets.packs.importStats(pack.animations.size, pack.animations.values.sumOf { it.frames.size }, pack.states.size))
+                if (review.replacing) Text(L.pets.packs.replaceHint, color = MaterialTheme.colorScheme.error)
                 if (review.notes.isNotEmpty()) {
                     Text(L.pets.packs.notes, style = MaterialTheme.typography.titleSmall)
                     review.notes.take(8).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -61,7 +60,7 @@ private fun InspectPack(review: PackReview) {
         },
         confirmButton = {
             Button({ review.decision.complete(true) }) {
-                Text(if (review.replacing) L.pets.store.replace else L.pets.packs.importPack)
+                Text(if (review.replacing) L.pets.packs.replace else L.pets.packs.importPack)
             }
         },
         dismissButton = { TextButton({ review.decision.complete(false) }) { Text(L.common.cancel) } }
@@ -69,7 +68,7 @@ private fun InspectPack(review: PackReview) {
 }
 
 @Composable
-internal fun AddPetPage(update: PetUpdate, onCloseSettings: () -> Unit, store: () -> Unit) {
+internal fun AddPetPage(update: PetUpdate, onCloseSettings: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var review by remember { mutableStateOf<PackReview?>(null) }
@@ -110,7 +109,7 @@ internal fun AddPetPage(update: PetUpdate, onCloseSettings: () -> Unit, store: (
 
     SettingsList {
         item("actions") {
-            SettingsCardRow(0, 2) {
+            SettingsCardRow {
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 TextButton({
                     picker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
@@ -124,8 +123,6 @@ internal fun AddPetPage(update: PetUpdate, onCloseSettings: () -> Unit, store: (
                     Text(L.pets.packs.makeWithAi)
                 }
             }
-            SettingsRow(SettingsRowItem(ai.antigem.ui.settings.home.SettingsHomeIcons.Store, ai.antigem.ui.settings.home.homeAccents()[3],
-                L.pets.store.title, onClick = store), 1, 2, settingsCardColor())
         }
     }
     if (!LocalSettingsPresented.current) return

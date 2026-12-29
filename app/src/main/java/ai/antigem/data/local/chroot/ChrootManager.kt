@@ -165,7 +165,7 @@ object ChrootManager {
      */
     fun leaveIfNotInThisBuild(context: Context) {
         if (ai.antigem.BuildConfig.HAS_CHROOT || !AuthPreferences(context).isChrootModeSync()) return
-        Log.i(TAG, "this build has no Ubuntu chroot: the phone runs on AntiGem's environment again")
+        Log.i(TAG, "this build has no Ubuntu chroot: the phone runs on OhMyCode's environment again")
         runBlocking { useTermux(context) }
     }
 

@@ -122,7 +122,7 @@ class MobileStartupTest {
     }
 
     @Test fun completionOffersChatInRussian() {
-        russianPage { DoneStep(FirstSetup.Linux.INSTALLED, false, false, FirstSetup.Safety.PASSED, false) {} }
+        russianPage { DoneStep(FirstSetup.Linux.INSTALLED, false, false, false) {} }
         rule.onNodeWithText("Всё готово").assertIsDisplayed()
         rule.onNodeWithText("Открыть OhMyCode Mobile").assertIsDisplayed()
         capture("done")

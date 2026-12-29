@@ -1,7 +1,7 @@
 # Using OhMyCode Mobile for Android
 
 ## Set up OhMyCode
-On a Russian-language phone, setup starts in Russian. Choose a language on the welcome screen to switch. Russian and English work offline. Continue to Permissions and allow notifications. You can leave the other permissions for later. The mobile app does not ask to share usage statistics with AntiGem.
+On a Russian-language phone, setup starts in Russian. Choose a language on the welcome screen to switch. Russian and English work offline. Continue to Permissions and allow notifications. You can leave the other permissions for later. The mobile app does not ask to share usage statistics.
 
 Finish the local Linux setup with an internet connection. It installs Termux packages including Node.js. The APK includes the OhMyCode engine. Install a newer build of this app to update it.
 
@@ -36,7 +36,7 @@ Open Settings → Chat & navigation → Bottom navigation → Pinned pages and c
 During setup, **Allow unrestricted battery use** is optional. Later, open Settings → Battery & background → Manage battery optimization. Approve Android’s request or select OhMyCode Mobile in the system list. To undo it, return there, select OhMyCode Mobile and enable optimization. Device administrator protection is separate.
 If a reply stalls when you switch apps, also check OhMyCode Mobile’s app info under Battery or Background power. On vivo, look for **Allow high background power consumption**. Settings → About & help → Troubleshoot offers the battery request when agents run on this phone. A connection abort can also come from a VPN or network change.
 
-**Keep working with the screen off** gives agent replies, Teams work, on-device generation, Jarvis tasks and Read Aloud a CPU wake lock when you switch apps or turn off the screen. **Keep the screen on during work** controls the visible display separately. **Automatic timeout** defaults to 60 minutes for each timer. The display timer starts when work begins. The background timer starts the first time you leave OhMyCode Mobile or turn off the screen. Returning to the same work releases the automatic CPU lock without resetting either timer. Finishing work or pausing reading releases its request.
+**Keep working with the screen off** gives agent replies, Teams work, on-device generation, Lambie Assistant tasks and Read Aloud a CPU wake lock when you switch apps or turn off the screen. **Keep the screen on during work** controls the visible display separately. **Automatic timeout** defaults to 60 minutes for each timer. The display timer starts when work begins. The background timer starts the first time you leave OhMyCode Mobile or turn off the screen. Returning to the same work releases the automatic CPU lock without resetting either timer. Finishing work or pausing reading releases its request.
 For longer work, use **Hold a manual CPU wake lock**, **Acquire wakelock** in the ongoing notification or `termux-wake-lock`. Release it there or use `termux-wake-unlock`. The manual timeout defaults to one hour. Releasing a manual lock leaves independent work running. Both timeouts allow 1 minute to 24 hours. Use the minus and plus buttons for exact minutes. Confirm the battery cost above two hours.
 The Wi-Fi performance lock can increase battery use. On Android 10 and later, low latency requires a Wi-Fi connection, a visible app and the screen on. Battery access and wake locks cannot guarantee that a phone will keep a process or network connection alive.
 
@@ -104,7 +104,7 @@ Choose **Prompt cache** to see reported reads and writes. When a lifetime is ava
 ## Variables in global context
 Open Settings → Agents → Global context. Under Your context, tap Add or open an entry. Place the cursor in the title or instructions, then tap Insert variable to see built-in examples and saved variables. Tap a name to insert it or replace selected text. You can also type `{{` and start a name for suggestions.
 Choose Add variable in the picker to create text or a Bash script reference. Save and insert saves the variable for all entries, even if you later discard the draft. Edit or delete saved variables under Context variables.
-Fill context variables applies to all regular chats. With it off, placeholders stay as written. Jarvis keeps placeholders. Tap Preview draft to see current values before saving the entry. Scripts run on send when enabled. To include a script’s output in the preview, tap Run script preview only for a script you trust. Tap Close, then Save to keep the entry.
+Fill context variables applies to all regular chats. With it off, placeholders stay as written. Lambie Assistant keeps placeholders. Tap Preview draft to see current values before saving the entry. Scripts run on send when enabled. To include a script’s output in the preview, tap Run script preview only for a script you trust. Tap Close, then Save to keep the entry.
 
 ## Environment variables
 Open Settings → Agents → Environment variables → Add variable. Choose Global for local terminals, runs and agents or select one agent under Scope. Enter the name and value, choose whether to keep Private on and tap Save. Tap an existing name to edit or delete it. An agent’s value overrides a global variable with the same name. These settings stay on this phone.
@@ -206,15 +206,15 @@ Open **Mini Apps** from the chat drawer and tap `</>`. With **Developer mode** o
 Use Browser for websites and previews. For a quick interactive result in a chat, use a playground. For a reusable installable experience, open Mini Apps from the chat drawer. A mini app, an app plugin and a web page in a chat have different permissions.
 Notes and to-dos are for everyday material. Private Space has separate protection. Never request passwords, API keys, recovery phrases or one-time codes in a chat. Direct the user to the relevant credential field.
 
-## Voice, Jarvis and Teams
-Read aloud plays an answer. Dictation turns speech into a draft. Live calls depend on agent and account support. Jarvis has separate voice, listening, wake and task preferences. When audio is missing check the relevant voice profile, quiet mode, microphone permission and playback route.
-Teams groups AI members with roles, tasks and their own conversations. Member preferences and knowledge can differ from an ordinary chat. Jarvis can coordinate tasks when its tools are configured. Never assume a task finished without a result.
+## Voice, Lambie Assistant and Teams
+Read aloud plays an answer. Dictation turns speech into a draft. Live calls depend on agent and account support. Lambie Assistant has separate voice, listening, wake and task preferences. When audio is missing check the relevant voice profile, quiet mode, microphone permission and playback route.
+Teams groups AI members with roles, tasks and their own conversations. Member preferences and knowledge can differ from an ordinary chat. Lambie Assistant can coordinate tasks when its tools are configured. Never assume a task finished without a result.
 
-## Wake Jarvis with earbuds
-In **Settings → Jarvis → Wake Jarvis**, enable **Hands-free mode** and **Headset button**. Press once to talk or send. Double-tap to wake an idle Jarvis or stop an active one. Jarvis also recognizes earbuds that send **Next** for a double-tap. Another media app can receive these controls instead.
+## Wake Lambie Assistant with earbuds
+In **Settings → Lambie Assistant → Wake Lambie Assistant**, enable **Hands-free mode** and **Headset button**. Press once to talk or send. Double-tap to wake an idle Lambie Assistant or stop an active one. Lambie Assistant also recognizes earbuds that send **Next** for a double-tap. Another media app can receive these controls instead.
 
 ## When dictation stops
-If Android can’t recognize your language, check the languages installed in your phone’s speech service. Check microphone permission and your connection, then start **Live Dictation** again. Text already visible in the draft stays there. For Jarvis, check **Listening & sending → Recognition → Language**. Turn **Hands-free mode** off and back on to retry a failed wake phrase.
+If Android can’t recognize your language, check the languages installed in your phone’s speech service. Check microphone permission and your connection, then start **Live Dictation** again. Text already visible in the draft stays there. For Lambie Assistant, check **Listening & sending → Recognition → Language**. Turn **Hands-free mode** off and back on to retry a failed wake phrase.
 
 ## Listen to a team member’s reply
 In a group, team or side chat, tap the play icon (**Read aloud**) beside the time under a member’s reply. Use the player above the message box to pause, resume, change speed or stop. Tap the text preview to open the full-screen reader.

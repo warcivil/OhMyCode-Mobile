@@ -120,7 +120,7 @@ object JarvisController {
      */
     val log: StateFlow<List<Pair<String, String>>> = _log.asStateFlow()
 
-    /** A problem the user should see. [action]: "setup" (Settings → Jarvis), "mic" (allow the microphone) or null. */
+    /** A problem the user should see. [action]: "setup" (Settings → Lambie Assistant), "mic" (allow the microphone) or null. */
     data class Notice(val text: String, val action: String? = null, val at: Long = System.currentTimeMillis())
     private val _notice = MutableStateFlow<Notice?>(null)
     val notice: StateFlow<Notice?> = _notice.asStateFlow()
@@ -134,7 +134,7 @@ object JarvisController {
     /** The user tapped Wait: this sentence is only sent on Send. */
     val holding: StateFlow<Boolean> = _holding.asStateFlow()
     private val _keepAwake = MutableStateFlow(false)
-    /** Jarvis wants the screen kept on (Settings → Jarvis → keep screen on). */
+    /** Jarvis wants the screen kept on (Settings → Lambie Assistant → keep screen on). */
     val keepScreenAwake: StateFlow<Boolean> = _keepAwake.asStateFlow()
     /** The Jarvis panel (long-press the orb) is open. */
     val panelOpen = MutableStateFlow(false)
@@ -162,11 +162,11 @@ object JarvisController {
     val isBusy: StateFlow<Boolean> = busy.asStateFlow()
 
     // ---- the agents' chats
-    /** Backend of the Jarvis chat (Claude). Its state is separate from the chat on screen. */
+    /** Backend of the Lambie chat (Claude). Its state is separate from the chat on screen. */
     val jarvisClaude: ClaudeChatBackend by lazy {
         ClaudeChatBackend(app, scope, ChatSessionStore(), vm.claudePrefs, ClaudeBridgeClient())
     }
-    /** Backend of the Jarvis chat (OpenCode). It never changes the user's OpenCode defaults, and has no question forms. */
+    /** Backend of the Lambie chat (OpenCode). It never changes the user's OpenCode defaults, and has no question forms. */
     val jarvisOpenCode: ai.antigem.data.agent.opencode.OpenCodeChatBackend by lazy {
         ai.antigem.data.agent.opencode.OpenCodeChatBackend(
             app, scope, ChatSessionStore(), vm.openCodePrefs, ai.antigem.data.agent.opencode.OpenCodeBridgeClient(),
@@ -180,7 +180,7 @@ object JarvisController {
         ).also { it.start() }
     }
 
-    /** Backend of the Jarvis chat (Codex). It never changes the user's Codex defaults; Codex's questions are answered empty. */
+    /** Backend of the Lambie chat (Codex). It never changes the user's Codex defaults; Codex's questions are answered empty. */
     val jarvisCodex: ai.antigem.data.agent.codex.CodexChatBackend by lazy {
         ai.antigem.data.agent.codex.androidCodexBackend(
             app, scope, ChatSessionStore(), vm.codexPrefs, ai.antigem.data.agent.codex.androidCodexBridgeClient(),
@@ -190,7 +190,7 @@ object JarvisController {
         ).also { it.start() }
     }
 
-    /** Backend of the Jarvis chat (DeepSeek Harness). The user's dsh defaults stay; dsh's questions are answered "cancelled". */
+    /** Backend of the Lambie chat (DeepSeek Harness). The user's dsh defaults stay; dsh's questions are answered "cancelled". */
     val jarvisDsh: ai.antigem.data.agent.dsh.DshChatBackend by lazy {
         ai.antigem.data.agent.dsh.DshChatBackend(
             app, scope, ChatSessionStore(), vm.dshPrefs, ai.antigem.data.agent.dsh.DshBridgeClient(),
@@ -498,7 +498,7 @@ object JarvisController {
         }
     }
 
-    /** What the Jarvis chat's agent is running right now, in plain words (Claude chats; null when unknown). */
+    /** What the Lambie chat's agent is running right now, in plain words (Claude chats; null when unknown). */
     private fun deriveToolStatus(): String? {
         val msgs = when (JarvisPreferences.currentChatAgent.value) {
             AgentKind.CLAUDE.name -> jarvisClaude.messages.value
@@ -1259,7 +1259,7 @@ object JarvisController {
     // ------------------------------------------------------------------ phrases handled without the model
 
     /**
-     * The user's own voice shortcuts (Settings → Jarvis → Listening): a whole utterance that is one of their phrases acts
+     * The user's own voice shortcuts (Settings → Lambie Assistant → Listening): a whole utterance that is one of their phrases acts
      * at once, without a model turn. There are no built-in ones: every list starts empty, so a plain "okay" or "stop"
      * inside a conversation always goes to the model like anything else.
      */
@@ -1359,7 +1359,7 @@ object JarvisController {
         if (!attached) return L.jarvis.controller.jarvisIsStillStarting
         if (!JarvisPreferences.enabled.value) return L.jarvis.controller.turnJarvisOnFirstSettingsJarvis
         val enabled = vm.enabledAgents.value
-        // any agent works (unlike the voice chat, a text chat needs no Jarvis agent set): the last one used for a Jarvis chat first
+        // any agent works (unlike the voice chat, a text chat needs no Jarvis agent set): the last one used for a Lambie chat first
         val remembered = JarvisPreferences.textChatAgent.value.takeIf { it.isNotBlank() }?.let { runCatching { AgentKind.valueOf(it) }.getOrNull() }
         val a = agent ?: listOfNotNull(remembered, JarvisPreferences.agentKind, vm.newChatAgent.value).firstOrNull { it in enabled }
             ?: enabled.firstOrNull() ?: return L.jarvis.controller.turnOnAnAgentFirstSettings
@@ -1373,7 +1373,7 @@ object JarvisController {
         return null
     }
 
-    /** The user picked another agent in a fresh Jarvis text chat: it starts again with that agent, still a Jarvis chat. */
+    /** The user picked another agent in a fresh Jarvis text chat: it starts again with that agent, still a Lambie chat. */
     fun switchTextChatAgent(chatId: String, agent: AgentKind) {
         if (vm.currentConversation.value?.agent == agent && JarvisManagers.isTextManager(chatId)) return
         // the empty chat being left is dropped
@@ -1394,7 +1394,7 @@ object JarvisController {
         }
     }
 
-    /** Stops speaking, listening and the Jarvis chat's current turn (tasks keep running). */
+    /** Stops speaking, listening and the Lambie chat's current turn (tasks keep running). */
     fun stopEverything() {
         JarvisVoice.stop()
         quietUntil = 0L
@@ -1436,7 +1436,7 @@ object JarvisController {
         scope.launch { stopChat(JarvisPreferences.currentChatId.value) }
     }
 
-    // ------------------------------------------------------------------ the Jarvis chat
+    // ------------------------------------------------------------------ the Lambie chat
 
 
     /** Failed tries in a row to hand the voice chat its news (the next try waits longer). */
@@ -1526,7 +1526,7 @@ object JarvisController {
     }
 
     /**
-     * A chat was deleted (chat list, a tool): Jarvis forgets it. When it was the Jarvis chat itself, the next message
+     * A chat was deleted (chat list, a tool): Jarvis forgets it. When it was the Lambie chat itself, the next message
      * starts a new one instead of being sent to a chat that no longer exists.
      */
     fun onChatDeleted(id: String) {
@@ -1554,7 +1554,7 @@ object JarvisController {
      * about to be sent there again; it is left out of the recap so the model does not take it as already handled.
      */
     private fun replaceMissingChat(id: String, resending: String?) {
-        Log.i(TAG, "the Jarvis chat $id is gone: starting a new one")
+        Log.i(TAG, "the Lambie chat $id is gone: starting a new one")
         JarvisPreferences.removeChatId(id)
         newSession(carry = true, clearLog = false)
         if (resending != null && JarvisPreferences.carryOver.value) carryText = buildCarry(exclude = resending)
@@ -1567,7 +1567,7 @@ object JarvisController {
         val recent = lines.takeLast(10).joinToString("\n") { "${it.first}: ${it.second}" }
         if (recent.isBlank()) return ""
         // the memory note itself is part of the guide of the new chat
-        return "The previous Jarvis chat was closed. Its last lines (continue from here without repeating them):\n$recent"
+        return "The previous Lambie chat was closed. Its last lines (continue from here without repeating them):\n$recent"
     }
 
     /** [retried]: this is the second try, in a new chat, after the old Jarvis chat turned out to be gone. */
@@ -1595,7 +1595,7 @@ object JarvisController {
             append(if (needsBoot) JarvisSkill.bootPack(context) else JarvisSkill.preamble(context))
             // the user changed the persona or their notes in Settings since this chat was told: tell it once
             if (!needsBoot && JarvisPreferences.profileSentFor.value != "$chatId|${JarvisSkill.profileHash()}") {
-                append("\n\n[Updated by the user in Settings → Jarvis, follow from now on]\n")
+                append("\n\n[Updated by the user in Settings → Lambie Assistant, follow from now on]\n")
                 append(JarvisSkill.profileSection() ?: "The persona and the notes about the user were cleared: drop what they said.")
             }
             if (interrupted) append("\n(The user interrupted your previous turn with this message: switch to it.)")
@@ -1659,14 +1659,14 @@ object JarvisController {
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.CLAUDE.name) {
             b.startNewChat()
             delay(150)
-            id = b.currentConversation.value?.id ?: error("Could not create the Jarvis chat")
+            id = b.currentConversation.value?.id ?: error("Could not create the Lambie chat")
             JarvisPreferences.currentChatId.set(id)
             JarvisPreferences.currentChatAgent.set(AgentKind.CLAUDE.name)
             JarvisPreferences.addChatId(id)
             JarvisPreferences.modelId.value.takeIf { it.isNotBlank() }?.let { b.selectModel(it) }
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, L.common.jarvis + " · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.claudeBackend.refreshSessions() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1690,19 +1690,19 @@ object JarvisController {
             throw JarvisSetupException(L.jarvis.controller.theModelImSetToModel(wanted.substringAfter('/')))
         }
         var id = JarvisPreferences.currentChatId.value
-        // a Jarvis chat deleted on the server is replaced by a fresh one
+        // a Lambie chat deleted on the server is replaced by a fresh one
         val gone = id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.OPENCODE.name && b.client.get("/session/$id").isFailure
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.OPENCODE.name || gone) {
             b.startNewChat()
             delay(150)
-            id = b.currentConversation.value?.id ?: error("Could not create the Jarvis chat")
+            id = b.currentConversation.value?.id ?: error("Could not create the Lambie chat")
             JarvisPreferences.currentChatId.set(id)
             JarvisPreferences.currentChatAgent.set(AgentKind.OPENCODE.name)
             JarvisPreferences.addChatId(id)
             if (wanted.isNotBlank()) b.selectModel(wanted)
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, L.common.jarvis + " · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.openCodeBackend.refreshSessions() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1722,7 +1722,7 @@ object JarvisController {
             throw JarvisSetupException(L.jarvis.controller.theModelImSetToModel2(wanted))
         }
         var id = JarvisPreferences.currentChatId.value
-        // a Jarvis chat deleted on the server is replaced by a fresh one
+        // a Lambie chat deleted on the server is replaced by a fresh one
         val gone = id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.CODEX.name &&
             b.client.rpc("thread/read", kotlinx.serialization.json.buildJsonObject { put("threadId", JsonPrimitive(id)) }).isFailure
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.CODEX.name || gone) {
@@ -1733,7 +1733,7 @@ object JarvisController {
             JarvisPreferences.addChatId(id)
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, L.common.jarvis + " · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.codexBackend.refreshThreads() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1756,7 +1756,7 @@ object JarvisController {
             }
         }
         var id = JarvisPreferences.currentChatId.value
-        // a Jarvis chat deleted meanwhile is replaced by a fresh one
+        // a Lambie chat deleted meanwhile is replaced by a fresh one
         val gone = id.isNotBlank() && JarvisPreferences.currentChatAgent.value == AgentKind.DSH.name &&
             b.client.sessions().getOrNull()?.none { it.id == id } == true
         if (id.isBlank() || JarvisPreferences.currentChatAgent.value != AgentKind.DSH.name || gone) {
@@ -1767,7 +1767,7 @@ object JarvisController {
             JarvisPreferences.addChatId(id)
             scope.launch {
                 delay(6000)
-                b.renameConversation(id, "Jarvis · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
+                b.renameConversation(id, L.common.jarvis + " · " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date()))
                 runCatching { vm.dshBackend.refreshSessions() }
             }
         } else if (b.currentConversation.value?.id != id) {
@@ -1814,8 +1814,8 @@ object JarvisController {
 
     /** Sends [text] to an existing chat by id; the chat becomes a watched task. Does not change the chat on screen. */
     suspend fun sendToChat(id: String, text: String, owner: String = JarvisManagers.VOICE): String {
-        if (id == JarvisPreferences.currentChatId.value) return "That is the Jarvis chat itself."
-        if (JarvisManagers.isTextManager(id)) return "That is a Jarvis chat, not a work chat."
+        if (id == JarvisPreferences.currentChatId.value) return "That is the Lambie chat itself."
+        if (JarvisManagers.isTextManager(id)) return "That is a Lambie chat, not a work chat."
         if (JarvisTasks.isTask(id)) return JarvisTasks.reply(id, text, interrupt = false)
         if (vm.allConversations.value.find { it.id == id }?.isRunning == true) {
             return "That chat is busy working, so nothing was sent. Do not interrupt it: handle the request yourself, or ask the user."
@@ -1974,7 +1974,7 @@ object JarvisController {
     /** Messages of any chat (Claude: from the transcript; Antigravity: from its trajectory). */
     /**
      * A chat's messages, whatever agent it runs on and wherever it is: what is already live in the app (the chat on
-     * screen, a task's or a Jarvis chat's own connection) comes first, as it is the most current; otherwise it is loaded.
+     * screen, a task's or a Lambie chat's own connection) comes first, as it is the most current; otherwise it is loaded.
      */
     suspend fun readChat(id: String): List<ChatMessage> {
         // the chat on screen, when all of it is loaded (a long chat opens on its newest part: then it is read whole)
@@ -1999,7 +1999,7 @@ object JarvisController {
         return emptyList()
     }
 
-    /** Messages a live connection in the app already holds for chat [id] (a task's, a Jarvis chat's), if any. */
+    /** Messages a live connection in the app already holds for chat [id] (a task's, a Lambie chat's), if any. */
     private fun liveMessagesOf(id: String): List<ChatMessage>? =
         sequenceOf(
             JarvisTasks.backendOf(id)?.messages?.value,
@@ -2104,6 +2104,7 @@ object JarvisController {
     // ------------------------------------------------------------------ wake phrase
 
     private val nameAliases = mapOf(
+        "lambie" to listOf("lambie", "lamby", "lambee", "лэмби", "ламби"),
         "jarvis" to listOf("jarvis", "jervis", "jarvas", "jarves", "jarvys", "javis", "jarviss", "jarvi")
     )
     @Volatile private var wakeKey = ""
@@ -2112,7 +2113,7 @@ object JarvisController {
     private fun normalize(s: String) = s.lowercase().replace(Regex("[^\\p{L}0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
 
     private fun wakePhrases(): List<String> =
-        JarvisPreferences.wakePhrase.value.split(',', '|').map { normalize(it) }.filter { it.isNotBlank() }.ifEmpty { listOf("hey jarvis") }
+        JarvisPreferences.wakePhrase.value.split(',', '|').map { normalize(it) }.filter { it.isNotBlank() }.ifEmpty { listOf(JarvisPreferences.wakePhrase.default) }
 
     /** The phrase with the usual mishearings of its name ("hey jervis"). */
     private fun variants(phrase: String): List<String> {
@@ -2204,7 +2205,7 @@ object JarvisController {
 
     class Perm(
         val key: String,
-        /** "jarvis" (the Jarvis chat), "task" (a task), "ops" (a chat Jarvis drives) or "screen" (the chat on screen). */
+        /** "jarvis" (the Lambie chat), "task" (a task), "ops" (a chat Jarvis drives) or "screen" (the chat on screen). */
         val source: String,
         val chatId: String,
         val tool: String,
@@ -2383,7 +2384,7 @@ object JarvisController {
         }
     }
 
-    /** Approvals of an Antigravity chat that is not on screen (a task or the Jarvis chat), answered through the hub. */
+    /** Approvals of an Antigravity chat that is not on screen (a task or the Lambie chat), answered through the hub. */
     private fun agyOffscreenPerms(chatId: String, source: String): List<Perm> =
         JarvisTasks.agyPendingOf(chatId).map { (t, _) ->
             Perm(
@@ -2548,7 +2549,7 @@ object JarvisController {
         // each Jarvis chat answers only for its own work
         val list = every.filter { canResolve(it, caller) }
         if (!all && !key.isNullOrBlank() && list.none { it.key == key } && every.any { it.key == key }) {
-            return "That request belongs to another Jarvis chat's work: only that chat (or the user) can answer it."
+            return "That request belongs to another Lambie chat's work: only that chat (or the user) can answer it."
         }
         val targets = if (all || key.isNullOrBlank()) list else list.filter { it.key == key }
         if (targets.isEmpty()) return "Nothing of yours is waiting for approval."
@@ -2583,7 +2584,7 @@ object JarvisController {
             if (!nm.areNotificationsEnabled()) return@runCatching
             if (Build.VERSION.SDK_INT >= 26) {
                 val sys = app.getSystemService(android.app.NotificationManager::class.java)
-                if (sys.getNotificationChannel(APPROVALS_CHANNEL) == null) {
+                run {
                     sys.createNotificationChannel(android.app.NotificationChannel(APPROVALS_CHANNEL, L.jarvis.controller.jarvisApprovals,
                         android.app.NotificationManager.IMPORTANCE_LOW).apply { description = L.jarvis.controller.whatJarvisApprovedForYouSo })
                 }

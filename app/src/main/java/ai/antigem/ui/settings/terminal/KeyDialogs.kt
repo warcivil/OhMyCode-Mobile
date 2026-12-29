@@ -55,7 +55,7 @@ internal fun KeyDialogs(draft: KeyDraft, prefs: AuthPreferences, writes: Corouti
                         OutlinedTextField(draft.pasted, { draft.pasted = it; draft.problem = null },
                             Modifier.fillMaxWidth(), enabled = !draft.saving,
                             label = { Text(L.settings.terminal.properties) },
-                            placeholder = { Text("extra-keys = " + TerminalExtraKeys.DEFAULT) }, minLines = 3, maxLines = 8)
+                            placeholder = { Text(L.settings.keyDialogs.extraKeysDefault(TerminalExtraKeys.DEFAULT)) }, minLines = 3, maxLines = 8)
                         Text(L.settings.terminal.replaceKeys)
                     }
                     KeyPrompt.Reset -> Text(L.settings.extraKeys.resetTheKeysAndShortcutsTo)

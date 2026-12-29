@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anti_term_name">AntiTerm</string>
+    <string name="interceptor_name">Перехватчик трафика</string>
+    <string name="termux_name">Termux</string>
+    <string name="accessibility_service_name">Автоматизация Android — OhMyCode Mobile</string>
+    <string name="accessibility_service_description">Позволяет агентам, подключённым к серверу MCP «Автоматизация Android», читать экран, делать снимки экрана, нажимать, проводить пальцем, вводить текст и открывать приложения. Служба действует только по вызову инструмента агентом.</string>
+    <string name="copy_text">Копировать</string>
+    <string name="paste_text">Вставить</string>
+    <string name="text_selection_more">Ещё</string>
+    <string name="select_all">Выбрать всё</string>
+    <string name="share_text">Поделиться</string>
+    <string name="select_url">Выбрать ссылку</string>
+    <string name="share_transcript">Поделиться выводом терминала</string>
+    <string name="reset_terminal">Сбросить терминал</string>
+    <string name="no_urls_found">В выводе терминала нет ссылок</string>
+    <string name="widget_chats_label">Чаты</string>
+    <string name="widget_chats_description">Недавние и закреплённые чаты: текущие и завершённые задачи</string>
+    <string name="widget_actions_label">Быстрые действия</string>
+    <string name="widget_actions_description">Новые чаты, терминал, браузер, редактор, файлы и другие разделы в одно нажатие</string>
+    <string name="widget_scripts_label">Скрипты</string>
+    <string name="widget_scripts_description">Запускайте скрипты из ~/.shortcuts, как в Termux:Widget</string>
+    <string name="shortcut_script_label">Скрипт OhMyCode Mobile</string>
+    <string name="controls_scripts_label">Скрипты OhMyCode Mobile</string>
+</resources>

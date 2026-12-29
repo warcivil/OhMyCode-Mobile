@@ -104,7 +104,7 @@ func (m *Manager) install(ctx context.Context, j *installJob) error {
 		j.logf("DeepSeek Harness %s was installed with npm, which keeps a copy of a library under every package that "+
 			"pins another version of it (slower start, more storage): installing it again with pnpm.", cur)
 	} else if cur != "" {
-		j.logf("Installed: DeepSeek Harness %s. Installing %s, the version AntiGem supports.", cur, pinnedDshVersion)
+		j.logf("Installed: DeepSeek Harness %s. Installing %s, the version OhMyCode supports.", cur, pinnedDshVersion)
 	}
 	if err := m.checkSpace(); err != nil {
 		return err
@@ -469,7 +469,7 @@ exports.default = {
 
 // flockJS: @deepseek-ai/node-addon-system's POSIX flock has no Android build, so saving a chat failed. Only the
 // bridge's one dsh process uses a chat folder, so the lock is not needed there.
-const flockJS = `// Written by AntiGem's bridge: @deepseek-ai/node-addon-system's flock has no Android build. Only the bridge's
+const flockJS = `// Written by OhMyCode's bridge: @deepseek-ai/node-addon-system's flock has no Android build. Only the bridge's
 // one dsh process uses a chat folder, so the lock is not needed there.
 export async function tryLockExclusive(fd) {}
 `
@@ -514,7 +514,7 @@ func (f androidFix) apply(pkgDir string) error {
 	}
 	got, want := exportedNames(string(b)), exportedNames(f.content)
 	if strings.Join(got, ",") != strings.Join(want, ",") {
-		return fmt.Errorf("%s/%s changed: it exports [%s], AntiGem's replacement [%s]", f.pkg, f.file, strings.Join(got, ", "), strings.Join(want, ", "))
+		return fmt.Errorf("%s/%s changed: it exports [%s], OhMyCode's replacement [%s]", f.pkg, f.file, strings.Join(got, ", "), strings.Join(want, ", "))
 	}
 	return writeFileAtomic(path, []byte(f.content), 0o644)
 }
@@ -652,7 +652,7 @@ func linkRipgrep(dir, rg string) error {
 	manifest, _ := json.MarshalIndent(map[string]string{
 		"name":        "@vscode/" + name,
 		"version":     version,
-		"description": "Termux's ripgrep for DeepSeek Harness (written by AntiGem's bridge)",
+		"description": "Termux's ripgrep for DeepSeek Harness (written by OhMyCode's bridge)",
 	}, "", "  ")
 	if err := os.WriteFile(filepath.Join(pkgDir, "package.json"), append(manifest, '\n'), 0o644); err != nil {
 		return err

@@ -6,7 +6,6 @@ import ai.antigem.ui.components.PetSession
 import ai.antigem.ui.components.pet.PetKind
 import ai.antigem.ui.components.pet.PetSettings
 import ai.antigem.ui.components.pet.pack.PetPacks
-import ai.antigem.ui.components.pet.pack.PetStore
 import ai.antigem.ui.settings.*
 import ai.antigem.ui.settings.SettingsSection.*
 import ai.antigem.ui.settings.components.*
@@ -61,10 +60,6 @@ internal fun PetDestination(
     route: SettingsRoute, open: (SettingsSection) -> Unit, edit: (String) -> Unit,
     done: () -> Unit, back: () -> Unit, gone: () -> Unit
 ) {
-    if (route.section == PET_STORE) {
-        PetStoreScreen(edit)
-        return
-    }
     val values = prefs.values.collectAsState().value
     if (values == null) {
         SettingsList { item { SettingsStatus(SettingsState.Busy, L.common.loading) } }
@@ -74,7 +69,7 @@ internal fun PetDestination(
     when (route.section) {
         PETS -> PetsPage(prefs, enabled, s, open, edit)
         MY_PETS -> PetCollection(s, prefs::update, edit, open)
-        PET_ADD -> AddPetPage(prefs::update, done) { open(PET_STORE) }
+        PET_ADD -> AddPetPage(prefs::update, done)
         PET_BEHAVIOR -> PetBehavior(s, prefs::update)
         PET_OUTSIDE -> PetOutside(s, enabled, prefs::update)
         PET_POWER -> PetPowerPage(s, prefs::update)
@@ -82,7 +77,7 @@ internal fun PetDestination(
             val id = (route as SettingsRoute.Pet).id
             val kind = PetKind.entries.firstOrNull { it != PetKind.PACK && it.id == id }
             when {
-                id.startsWith("pack:") -> PackEditScreen(id.removePrefix("pack:"), s, prefs::update, back) { open(PET_STORE) }
+                id.startsWith("pack:") -> PackEditScreen(id.removePrefix("pack:"), s, prefs::update, back)
                 kind != null -> PetEditScreen(kind, s, prefs::update)
                 LocalSettingsReady.current -> LaunchedEffect(id) { gone() }
             }
@@ -119,7 +114,7 @@ private fun PetsPage(prefs: PetPreferences, enabled: Boolean, s: PetSettings, op
                 }
                 SettingsRule()
                 SearchableSetting(SettingsSection.PETS, L.pets.settings.showPet, hint = L.pets.settings.showPetSub,
-                    keywords = "gemmy companion buddy animal") {
+                    keywords = "lambie gemmy companion buddy animal") {
                     SettingsSwitch(L.pets.settings.showPet, enabled, prefs::show)
                 }
                 if (hidden && enabled) SearchableSetting(SettingsSection.PETS, L.pets.settings.showNow) {
@@ -132,7 +127,7 @@ private fun PetsPage(prefs: PetPreferences, enabled: Boolean, s: PetSettings, op
         }
         part("pets", "links") {
             with(ai.antigem.ui.settings.home.SettingsHomeIcons) {
-                ai.antigem.ui.settings.home.DirectoryLinks(MY_PETS to Paw, PET_ADD to Add, PET_STORE to Store, open = open)
+                ai.antigem.ui.settings.home.DirectoryLinks(MY_PETS to Paw, PET_ADD to Add, open = open)
             }
         }
         part("options", "links") {
@@ -152,7 +147,7 @@ internal suspend fun deletePetPack(context: android.content.Context, id: String)
             if (!PetPacks.delete(id)) return@runCatching false
             prefs.updatePetSettingsJson { old ->
                 val pet = PetSettings.fromJson(old)
-                if (pet.usesPack && pet.packId == id) pet.copy(kind = PetKind.GEMMY).toJson() else old
+                if (pet.usesPack && pet.packId == id) pet.copy(kind = PetKind.LAMBIE).toJson() else old
             }
             true
         }.getOrDefault(false)

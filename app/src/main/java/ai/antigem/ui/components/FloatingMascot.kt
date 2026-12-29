@@ -89,7 +89,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
- * The floating pet (Gemmy and friends, Settings → Pets): a small cartoon buddy over every screen of the app.
+ * The floating pet (Lambie or a custom pet, Settings → Pets): a small cartoon buddy over every screen of the app.
  *
  * Drawn entirely with a Compose Canvas: no images, no animation libraries (see ui/components/pet: PetSim is the
  * simulation and its power rules, PetArt and one file per pet the drawing). One frame loop advances it; only the draw
@@ -146,7 +146,7 @@ private fun FloatingPet(
     val packsVersion by PetPacks.version.collectAsState()
     val packLook = settings.packLook()
     val sim = remember { PetSim(d) }
-    val art = remember(kind, look.palette, look.option(kind), d, settings.packId, packLook, settings.workAnim, packsVersion) { createArtFor(settings, d) }
+    val art = remember(kind, look.palette, d, settings.packId, packLook, settings.workAnim, packsVersion) { createArtFor(settings, d) }
     val tuning = remember(settings) { settings.tuning() }
     val lines = remember(kind, look, settings.packId, packLook.nickname, packsVersion) { linesFor(settings) }
     val menuLabels = remember(kind, look, settings.packId, packsVersion) { menuLabelsFor(settings) }
@@ -371,13 +371,13 @@ fun PetPreview(
         }
     }
     val packsVersion by PetPacks.version.collectAsState()
-    val art: PetArt = remember(kind, look.palette, look.option(kind), density, packId, packLook, workAnim, packsVersion) {
-        if (packId != null) createPackArt(packId, packLook, workAnim, density) ?: createPetArt(PetKind.GEMMY, PetLook(), density)
+    val art: PetArt = remember(kind, look.palette, density, packId, packLook, workAnim, packsVersion) {
+        if (packId != null) createPackArt(packId, packLook, workAnim, density) ?: createPetArt(PetKind.LAMBIE, PetLook(), density)
         else createPetArt(kind, look, density)
     }
     val lines = remember(kind, look, packId, packLook.nickname, packsVersion) {
         if (packId != null) packLines(packId, packLook.nickname.trim().ifEmpty { PetPacks.info(packId)?.name ?: kind.displayName })
-        else PetLines(kind, look.name(kind), axe = look.option(kind) == 0)
+        else PetLines(kind, look.name(kind))
     }
     val haptic = LocalHapticFeedback.current
     val lastNameAt = remember { longArrayOf(0L) }
@@ -444,13 +444,13 @@ fun PetPreview(
     }
 }
 
-/** Gemmy in place, as before (the one-time "Meet Gemmy" dialog). */
+/** The built-in pet on the setup appearance page. */
 @Composable
-fun GemmyPreview(
+fun LambiePreview(
     modifier: Modifier = Modifier,
     zoom: Float = 1f
 ) {
-    PetPreview(PetKind.GEMMY, modifier = modifier, zoom = zoom, showBubble = false)
+    PetPreview(PetKind.LAMBIE, modifier = modifier, zoom = zoom, showBubble = false)
 }
 
 @Composable

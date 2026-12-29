@@ -2710,7 +2710,7 @@ fun ChatScreen(
                             OutlinedTextField(
                                 value = pastedCallback,
                                 onValueChange = { pastedCallback = it; callbackStatus = null },
-                                label = { Text("Address starting with http://localhost") },
+                                label = { Text(L.chat.screen.localhostCallbackAddress) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )

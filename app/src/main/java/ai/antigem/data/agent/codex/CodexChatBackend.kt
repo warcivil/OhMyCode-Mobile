@@ -892,7 +892,7 @@ class CodexChatBackend(
                 _selectedModelId.value.takeIf { it.isNotBlank() }?.let { put("model", it) }
                 put("approvalPolicy", CodexPolicy.approvalPolicy(mode))
                 put("sandbox", CodexPolicy.sandboxMode(mode))
-                put("serviceName", "AntiGem")
+                put("serviceName", "OhMyCode")
             })
             val started = r.getOrNull().obj().o("thread").str("id")
                 ?: throw IllegalStateException(r.exceptionOrNull()?.message ?: L.agent.codexChatBackend.couldNotStartTheCodexChat)
@@ -1387,7 +1387,7 @@ class CodexChatBackend(
                     _selectedModelId.value.takeIf { it.isNotBlank() }?.let { put("model", it) }
                     put("approvalPolicy", CodexPolicy.approvalPolicy(mode))
                     put("sandbox", CodexPolicy.sandboxMode(mode))
-                    put("serviceName", "AntiGem")
+                    put("serviceName", "OhMyCode")
                     teamSetup?.let { put("developerInstructions", it.instructions); put("config", it.config) }
                 })
                 val tid = r.getOrNull().obj().o("thread").str("id")
@@ -1992,7 +1992,7 @@ class CodexChatBackend(
             _selectedModelId.value.takeIf { it.isNotBlank() }?.let { put("model", it) }
             put("approvalPolicy", CodexPolicy.approvalPolicy(mode))
             put("sandbox", CodexPolicy.sandboxMode(mode))
-            put("serviceName", "AntiGem")
+            put("serviceName", "OhMyCode")
             teamSetup?.let { put("developerInstructions", it.instructions); put("config", it.config) }
         })
         val tid = r.getOrNull().obj().o("thread").str("id")

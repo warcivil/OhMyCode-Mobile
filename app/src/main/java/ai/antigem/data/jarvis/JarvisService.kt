@@ -38,7 +38,7 @@ import java.util.UUID
 class JarvisService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
-    private val wakeLock = ai.antigem.data.power.CpuLock("AntiGem:jarvis")
+    private val wakeLock = ai.antigem.data.power.CpuLock("OhMyCode:jarvis")
     private var session: MediaSession? = null
     private var clicks = 0
     private var clickJob: Job? = null
@@ -239,7 +239,7 @@ class JarvisService : Service() {
         private fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT < 26) return
             val nm = context.getSystemService(NotificationManager::class.java)
-            if (nm.getNotificationChannel(CHANNEL) == null) {
+            run {
                 nm.createNotificationChannel(NotificationChannel(CHANNEL, L.jarvis.service.jarvisHandsFree, NotificationManager.IMPORTANCE_LOW).apply {
                     description = L.jarvis.service.shownWhileJarvisListensForYour
                     setShowBadge(false)

@@ -358,7 +358,7 @@ internal class CdpBrowserMux(
         const val DEFAULT_CONTEXT = "ANTIGEM-DEFAULT-CONTEXT"
         private const val SCREENSHOT_WAIT_MS = 5_000L
         private const val WATCH_MS = 500L
-        private const val NO_CONTEXTS = "AntiGem's browser has one profile, so separate browser contexts (incognito) are not " +
+        private const val NO_CONTEXTS = "OhMyCode's browser has one profile, so separate browser contexts (incognito) are not " +
             "available. Use the default context: browser.contexts()[0] in Playwright, the browser itself in Puppeteer."
         /** Browser-level commands the WebView's own browser socket answers. */
         private val FORWARD = setOf(
@@ -734,7 +734,7 @@ internal class CdpBrowserMux(
                 CdpTabs.activate(t.tab)
                 reply(id, JSONObject())
             }
-            in REFUSED -> replyError(id, -32000, "'$method' is not available on AntiGem's DevTools endpoint.")
+            in REFUSED -> replyError(id, -32000, "'$method' is not available on OhMyCode's DevTools endpoint.")
             else -> {
                 if (method.startsWith("Storage.") || method.startsWith("SystemInfo.") || method in FORWARD) forward(msg, id)
                 else replyError(id, -32601, "'$method' wasn't found")

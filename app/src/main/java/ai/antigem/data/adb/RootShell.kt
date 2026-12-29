@@ -61,9 +61,9 @@ object RootShell {
 
     fun notReadyMessage(): String? = when (_state.value.check) {
         Check.GRANTED -> null
-        Check.NO_SU -> "This phone has no su (not rooted, or the root manager hides su from AntiGem)."
-        Check.DENIED -> "Root was denied to AntiGem. Allow AntiGem in the root manager (Magisk / KernelSU / APatch), then tap Check root in AntiGem → Settings → ADB Connect → Root."
-        else -> "Root hasn't been checked yet. Open AntiGem → Settings → ADB Connect → Root and tap Check root."
+        Check.NO_SU -> "This phone has no su (not rooted, or the root manager hides su from OhMyCode)."
+        Check.DENIED -> "Root was denied to OhMyCode. Allow OhMyCode in the root manager (Magisk / KernelSU / APatch), then tap Check root in OhMyCode → Settings → ADB Connect → Root."
+        else -> "Root hasn't been checked yet. Open OhMyCode → Settings → ADB Connect → Root and tap Check root."
     }
 
     /** Starts `su -c [script]` (stdout and stderr together). */
